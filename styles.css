@@ -946,6 +946,12 @@ input[type='password'] {
 :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
 .header-actions { display: flex; gap: 0.5rem; }
+/* The header's GitHub link, drawn like the buttons beside it. */
+a.icon-button { box-sizing: border-box; block-size: 48px; border: 2px solid var(--primary); border-radius: 999px; background: var(--surface); transition: translate 0.15s, box-shadow 0.15s; }
+a.icon-button:hover { translate: 0 -2px; box-shadow: var(--shadow); }
+a.icon-button:active { translate: 0 0; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { a.icon-button:hover { translate: none; } }
+.icon-button .gh { fill: currentColor; }
 .scheme-pick { margin: 1rem 0 0; padding: 0; border: 0; min-inline-size: 0; }
 .scheme-pick legend { padding: 0; margin-block-end: 0.6rem; font-weight: 700; }
 .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-tint); }
