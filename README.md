@@ -4,6 +4,8 @@ Turn a photo of a bookshelf into an interactive catalogue, in the browser at [mc
 
 The app is plain HTML, CSS and JavaScript modules: edit the files at the repo root directly, there is no build step for them. Open `index.html` from any web server to run it.
 
+All its text is in `languages/`, in English, French, Spanish and German, and `i18n.js` puts it on the page. After changing any, run `node build/check-i18n.mjs`, which finds missing or mismatched translations. A downloaded shelf carries the viewer's text in the language you were using.
+
 ## Vendored code
 
 `build/` only rebuilds the third-party code the page loads from `vendor/`:

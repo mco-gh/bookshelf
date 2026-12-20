@@ -19,6 +19,7 @@
 import { z } from '../vendor/anthropic.js';
 import { ScanError } from './errors.js';
 import { area, centroid, isUsableQuad, overlapOfSmaller, snapQuadToEdges } from './geometry.js';
+import { language, t, tn } from '../i18n.js';
 
 const DISPLAY_MAX_EDGE = 2400; // the copy kept with the shelf and embedded in downloads
 const MASTER_MAX_EDGE = 4096; // stored photo
@@ -93,6 +94,12 @@ anything that is not a book (ornaments, boxes, picture frames) unless it sits be
 which case just let the box span it. List groups from top to bottom, then left to right.`;
 }
 
+/** Outside English, ask for the genre and blurb in the language of the page. */
+const noteLanguage = () => {
+  const name = { fr: 'French', es: 'Spanish', de: 'German' }[language()];
+  return name ? `\n\nWrite each genre and blurb in ${name}. Keep titles and authors as printed.` : '';
+};
+
 function detectPrompt(width, height, kind) {
   const arrangement =
     kind === 'stack'
@@ -125,7 +132,7 @@ recognising the book from fragments, and "unreadable" when you could not identif
 Neighbouring crops overlap, so a book cut off here appears whole in the next one.
 
 Every physical book gets exactly one record, including thin ones and ones with blank spines. \
-Multi-volume sets are separate books. Do not return records for objects that are not books.`;
+Multi-volume sets are separate books. Do not return records for objects that are not books.${noteLanguage()}`;
 }
 
 function verifyPrompt(width, height, records) {
@@ -398,7 +405,7 @@ export async function scanPhoto(file, { ask, onProgress = () => {} }) {
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    throw new ScanError('That file could not be read as an image. Try a JPEG or PNG.');
+    throw new ScanError(t('error.image'));
   }
   const masterScale = Math.min(1, MASTER_MAX_EDGE / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * masterScale);
@@ -411,7 +418,7 @@ export async function scanPhoto(file, { ask, onProgress = () => {} }) {
   let done = 0;
   let total = 3;
   const step = (message) => onProgress({ done: Math.min(done, total), total, message });
-  step('Looking for shelves…');
+  step(t('scan.looking'));
 
   const overviewScale = Math.min(1, OVERVIEW_MAX_EDGE / Math.max(width, height));
   const overview = await renderTile(master, { left: 0, top: 0, width, height }, overviewScale);
@@ -440,8 +447,9 @@ export async function scanPhoto(file, { ask, onProgress = () => {} }) {
 
   done = 1;
   total = 1 + tiles.length + 1;
-  const sections = tiles.length === 1 ? '1 section' : `${tiles.length} sections`;
-  step(`Found ${groups.length === 1 ? '1 shelf' : `${groups.length} shelves`}. Reading spines in ${sections}…`);
+  const shelves = tn('scan.shelves', groups.length);
+  const sections = tn('scan.sections', tiles.length);
+  step(t('scan.found', { shelves, sections }));
 
   let corrections = 0;
   let found = 0;
@@ -450,12 +458,12 @@ export async function scanPhoto(file, { ask, onProgress = () => {} }) {
     done++;
     found += result.books.length;
     corrections += result.changes;
-    step(`Read ${found} spines so far…`);
+    step(t('scan.read', { n: found }));
     return { usage: result.usage, books: result.books.map((book) => ({ ...book, groupIndex: tile.groupIndex, kind: tile.kind })) };
   });
   for (const result of tileResults) usage.push(...result.usage);
 
-  step('Tightening outlines…');
+  step(t('scan.tightening'));
   const gray = grayscale(master);
   const maxShift = Math.max(6, Math.round(Math.max(width, height) * 0.0035));
 
@@ -497,7 +505,7 @@ export async function scanPhoto(file, { ask, onProgress = () => {} }) {
   display.context.drawImage(master, 0, 0, display.canvas.width, display.canvas.height);
 
   done = total;
-  step(`Done: ${result.length} books.`);
+  step(t('scan.done', { n: result.length }));
 
   return {
     width: display.canvas.width,

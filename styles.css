@@ -961,3 +961,11 @@ a.icon-button:active { translate: 0 0; box-shadow: none; }
 .segmented span { display: grid; place-items: center; min-block-size: 2.5rem; padding: 0 .4rem; border-radius: 999px; font-weight: 700; font-size: .92rem; color: var(--muted); }
 .segmented input:checked + span { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
 .segmented input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 1px; }
+
+/* ---- Language ---- */
+/* Set by index.html until i18n.js has put the page into the reader's language. If it never
+   does, show the English after all. */
+.translating body { visibility: hidden; animation: reveal 0s 2s forwards; }
+@keyframes reveal { to { visibility: visible; } }
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+.lang-row select { min-block-size: 44px; padding: 0 0.7rem; border: 1px solid light-dark(#8b8798, #7b7690); border-radius: 12px; background: light-dark(#fff, #25222f); color: light-dark(#222, #f3f1f8); font: inherit; font-weight: 500; }

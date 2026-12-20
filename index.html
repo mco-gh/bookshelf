@@ -6,34 +6,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <script>try { const s = localStorage.getItem('bookshelf-scheme'); if (s === 'dark' || s === 'light dark') document.querySelector('meta[name="color-scheme"]').content = s; } catch {}</script>
+  <script>
+    // In another language, keep the English text out of sight until i18n.js has replaced it.
+    try { if (!/^"?en/i.test(new URLSearchParams(location.search).get('lang') ?? localStorage.getItem('bookshelf.lang') ?? navigator.language)) document.documentElement.classList.add('translating'); } catch {}
+  </script>
   <meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14112b" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));</script>
-  <title>Bookshelf</title>
+  <title data-i18n="title">Bookshelf</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="brand-wrap">
-      <a class="brand" href="#/">Bookshelf</a>
-      <p class="credit">Made with ❤️ by <a href="https://mco.dev/">Marc</a><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All apps</a><a class="apps-link" href="https://mco.dev/privacy/#bookshelf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg>Privacy</a></span></p>
+      <a translate="no" class="brand" href="#/">Bookshelf</a>
+      <p class="credit"><span data-i18n-link="credit">Made with ❤️ by <a href="https://mco.dev/about" translate="no">Marc</a></span><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span data-i18n="nav.apps">All apps</span></a><a class="apps-link" href="https://mco.dev/privacy/#bookshelf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg><span data-i18n="nav.privacy">Privacy</span></a></span></p>
     </div>
     <div class="header-actions">
-      <a class="icon-button info-button" href="https://github.com/mco-gh/bookshelf" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
+      <a data-i18n-label="nav.source" data-i18n-title="nav.source" class="icon-button info-button" href="https://github.com/mco-gh/bookshelf" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="gh"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.2.65-.46v-1.6c-2.64.57-3.2-1.27-3.2-1.27-.43-1.1-1.06-1.4-1.06-1.4-.86-.59.07-.58.07-.58.95.07 1.45.98 1.45.98.85 1.45 2.22 1.03 2.76.79.09-.62.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.7 0-1.04.37-1.89.98-2.55-.1-.24-.42-1.21.09-2.52 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.6-.97 2.6-.97.52 1.31.2 2.28.1 2.52.61.66.98 1.51.98 2.55 0 3.66-2.23 4.46-4.35 4.7.34.29.65.87.65 1.76v2.6c0 .26.17.56.66.46A9.5 9.5 0 0 0 12 2.5z"/></svg>
       </a>
-      <button type="button" class="icon-button info-button" command="show-modal" commandfor="settings-dialog" aria-label="Settings">
+      <button data-i18n-label="settings" type="button" class="icon-button info-button" command="show-modal" commandfor="settings-dialog" aria-label="Settings">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M6 14.5v5"/>
           <circle cx="16" cy="7" r="2"/>
           <circle cx="8" cy="17" r="2"/>
         </svg>
       </button>
-      <button type="button" class="icon-button info-button" command="show-modal" commandfor="about-dialog" aria-label="About Bookshelf">
+      <button data-i18n-label="about" type="button" class="icon-button info-button" command="show-modal" commandfor="about-dialog" aria-label="About Bookshelf">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <circle cx="12" cy="12" r="9.5"/>
           <path d="M12 11v6"/>
@@ -45,153 +49,157 @@
 
   <main id="main">
     <section id="home" aria-labelledby="home-title">
-      <h1 id="home-title">Scan a bookshelf</h1>
-      <p class="lede">Upload a photo of a shelf. Every spine becomes a hotspot: hover to see the title, click for details and places to find the book.</p>
+      <h1 data-i18n="home" id="home-title">Scan a bookshelf</h1>
+      <p data-i18n="home.lede" class="lede">Upload a photo of a shelf. Every spine becomes a hotspot: hover to see the title, click for details and places to find the book.</p>
 
       <figure class="demo">
         <div id="demo-root" style="aspect-ratio: 1400 / 754"></div>
-        <figcaption>Try it on this shelf of games and puzzle books: hover over a spine, or tab to one, then select it.</figcaption>
+        <figcaption data-i18n="home.example">Try it on this shelf of games and puzzle books: hover over a spine, or tab to one, then select it.</figcaption>
       </figure>
 
       <form id="key-form" class="key" aria-labelledby="key-title">
-        <h2 id="key-title">Your API key</h2>
-        <p class="hint">Scanning is done by Anthropic&rsquo;s Claude, using your own API key. A scan costs roughly $0.40&ndash;$0.75, billed to your Anthropic account. You can <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">create a key in the Claude Console</a>.</p>
+        <h2 data-i18n="key" id="key-title">Your API key</h2>
+        <p data-i18n-html="key.about" class="hint">Scanning is done by Anthropic&rsquo;s Claude, using your own API key. A scan costs roughly $0.40&ndash;$0.75, billed to your Anthropic account. You can <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">create a key in the Claude Console</a>.</p>
         <div class="field">
-          <label for="api-key">Anthropic API key</label>
+          <label data-i18n="key.label" for="api-key">Anthropic API key</label>
           <input type="password" id="api-key" name="api-key" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="key-help">
-          <p id="key-help" class="hint">Kept in this browser and sent only to Anthropic. Without a key you can still open saved shelves.</p>
+          <p data-i18n="key.help" id="key-help" class="hint">Kept in this browser and sent only to Anthropic. Without a key you can still open saved shelves.</p>
         </div>
         <div class="check">
           <input type="checkbox" id="remember-key" name="remember">
-          <label for="remember-key">Remember on this device</label>
+          <label data-i18n="key.remember" for="remember-key">Remember on this device</label>
         </div>
         <div class="actions">
-          <button type="submit">Save key</button>
-          <button type="button" id="forget-key" class="danger" hidden>Remove key</button>
+          <button data-i18n="key.save" type="submit">Save key</button>
+          <button data-i18n="key.remove" type="button" id="forget-key" class="danger" hidden>Remove key</button>
         </div>
         <p id="key-state" class="status" role="status"></p>
       </form>
 
       <form id="upload-form" class="upload">
         <div class="field">
-          <label for="photo">Bookshelf photo</label>
+          <label data-i18n="photo" for="photo">Bookshelf photo</label>
           <input type="file" id="photo" name="photo" accept="image/*" required aria-describedby="photo-help">
-          <p id="photo-help" class="hint">Choose a file or drop one here. Straight-on photos with readable spines work best. A scan takes a minute or two.</p>
+          <p data-i18n="photo.help" id="photo-help" class="hint">Choose a file or drop one here. Straight-on photos with readable spines work best. A scan takes a minute or two.</p>
         </div>
-        <button type="submit" class="primary">Scan bookshelf</button>
+        <button data-i18n="scan" type="submit" class="primary">Scan bookshelf</button>
       </form>
 
       <div id="scan-progress" class="progress" hidden>
-        <label for="progress-bar">Scanning your shelf</label>
+        <label data-i18n="scan.running" for="progress-bar">Scanning your shelf</label>
         <progress id="progress-bar"></progress>
       </div>
       <p id="scan-status" class="status" role="status"></p>
       <p id="scan-error" class="error" role="alert"></p>
 
       <form id="open-form" class="open-saved" aria-labelledby="open-title">
-        <h2 id="open-title">Open a saved shelf</h2>
+        <h2 data-i18n="open" id="open-title">Open a saved shelf</h2>
         <div class="field">
-          <label for="saved-file">Shelf file</label>
+          <label data-i18n="open.file" for="saved-file">Shelf file</label>
           <input type="file" id="saved-file" name="saved" accept=".html,.htm,.zip,text/html,application/zip" required aria-describedby="saved-help">
-          <p id="saved-help" class="hint">A .html or .zip file you downloaded from here earlier.</p>
+          <p data-i18n="open.help" id="saved-help" class="hint">A .html or .zip file you downloaded from here earlier.</p>
         </div>
-        <button type="submit">Open shelf</button>
+        <button data-i18n="open.button" type="submit">Open shelf</button>
         <p id="open-error" class="error" role="alert"></p>
       </form>
 
       <section id="library" aria-labelledby="library-title" hidden>
-        <h2 id="library-title">Shelves in this browser</h2>
-        <p class="hint">Shelves are kept only in this browser, not on a server. Download one to keep it safe or share it.</p>
+        <h2 data-i18n="library" id="library-title">Shelves in this browser</h2>
+        <p data-i18n="library.help" class="hint">Shelves are kept only in this browser, not on a server. Download one to keep it safe or share it.</p>
         <ul id="scan-list" class="scan-list"></ul>
       </section>
     </section>
 
     <section id="viewer" aria-labelledby="viewer-title" hidden>
-      <p><a href="#/">&larr; All shelves</a></p>
+      <p><a data-i18n="back" href="#/">&larr; All shelves</a></p>
       <h1 id="viewer-title" tabindex="-1"></h1>
 
       <div id="shelf-root"></div>
 
       <section class="keep" aria-labelledby="keep-title">
-        <h2 id="keep-title">Keep or share this shelf</h2>
-        <p class="hint">This shelf exists only in this browser. A download contains the photo, the outlines and the book details.</p>
+        <h2 data-i18n="keep" id="keep-title">Keep or share this shelf</h2>
+        <p data-i18n="keep.help" class="hint">This shelf exists only in this browser. A download contains the photo, the outlines and the book details.</p>
         <div class="actions">
-          <button type="button" id="download-html" class="primary">Download web page (.html)</button>
-          <button type="button" id="download-zip">Download zip</button>
+          <button data-i18n="keep.html" type="button" id="download-html" class="primary">Download web page (.html)</button>
+          <button data-i18n="keep.zip" type="button" id="download-zip">Download zip</button>
         </div>
-        <p class="hint">The web page is one file that opens with a double-click. The zip holds the page, photo and book list as separate files, for hosting or editing.</p>
+        <p data-i18n="keep.formats" class="hint">The web page is one file that opens with a double-click. The zip holds the page, photo and book list as separate files, for hosting or editing.</p>
         <p id="download-status" class="status" role="status"></p>
 
         <form id="rename-form" class="rename">
           <div class="field">
-            <label for="shelf-name">Shelf name</label>
+            <label data-i18n="rename.label" for="shelf-name">Shelf name</label>
             <input type="text" id="shelf-name" name="name" required maxlength="80">
           </div>
-          <button type="submit">Rename</button>
+          <button data-i18n="rename" type="submit">Rename</button>
         </form>
       </section>
     </section>
   </main>
 
-  <footer class="copyright">© 2026 Marc Cohen</footer>
+  <footer class="copyright" translate="no">© 2026 Marc Cohen</footer>
 
   <dialog id="settings-dialog" class="settings" closedby="any" aria-labelledby="settings-title">
     <div class="dialog-head">
-      <h2 id="settings-title">Settings</h2>
+      <h2 data-i18n="settings" id="settings-title">Settings</h2>
       <form method="dialog">
-        <button class="icon-button" aria-label="Close" autofocus>&times;</button>
+        <button data-i18n-label="close" class="icon-button" aria-label="Close" autofocus>&times;</button>
       </form>
     </div>
+    <div class="lang-row">
+      <label for="lang" data-i18n="language">Language</label>
+      <select id="lang"></select>
+    </div>
     <fieldset class="scheme-pick">
-      <legend>Appearance</legend>
-      <div class="segmented"><label><input type="radio" name="scheme" value="light dark"><span>System</span></label><label><input type="radio" name="scheme" value="light"><span>Light</span></label><label><input type="radio" name="scheme" value="dark"><span>Dark</span></label></div>
+      <legend data-i18n="scheme">Appearance</legend>
+      <div class="segmented"><label><input type="radio" name="scheme" value="light dark"><span data-i18n="scheme.system">System</span></label><label><input type="radio" name="scheme" value="light"><span data-i18n="scheme.light">Light</span></label><label><input type="radio" name="scheme" value="dark"><span data-i18n="scheme.dark">Dark</span></label></div>
     </fieldset>
   </dialog>
 
   <dialog id="about-dialog" class="about" closedby="any" aria-labelledby="about-title">
     <div class="dialog-head">
-      <h2 id="about-title">About Bookshelf</h2>
+      <h2 data-i18n="about" id="about-title">About Bookshelf</h2>
       <form method="dialog">
-        <button class="icon-button" aria-label="Close" autofocus>&times;</button>
+        <button data-i18n-label="close" class="icon-button" aria-label="Close" autofocus>&times;</button>
       </form>
     </div>
 
-    <p>Bookshelf turns a photo of your bookshelf into an interactive page. An AI model finds every book spine in the photo, reads it, and draws a hotspot over it.</p>
+    <p data-i18n="about.what">Bookshelf turns a photo of your bookshelf into an interactive page. An AI model finds every book spine in the photo, reads it, and draws a hotspot over it.</p>
 
-    <h3>What you can do</h3>
+    <h3 data-i18n="about.can">What you can do</h3>
     <ul>
-      <li><strong>Browse.</strong> Hover over a spine, or tab to it, to see the title and author.</li>
-      <li><strong>Look closer.</strong> Select a spine for a short description, the cover, and links to find the book at Open Library, Google Books, a nearby library or Bookshop.org.</li>
-      <li><strong>Search.</strong> Type in the search box to light up matching books on the shelf.</li>
-      <li><strong>Correct.</strong> If a title is wrong, open the book and choose &ldquo;Fix this entry&rdquo; to rename it or remove its outline.</li>
-      <li><strong>Keep and share.</strong> Download the shelf as a single web page, or as a zip to host or edit yourself.</li>
+      <li data-i18n-html="about.can1"><strong>Browse.</strong> Hover over a spine, or tab to it, to see the title and author.</li>
+      <li data-i18n-html="about.can2"><strong>Look closer.</strong> Select a spine for a short description, the cover, and links to find the book at Open Library, Google Books, a nearby library or Bookshop.org.</li>
+      <li data-i18n-html="about.can3"><strong>Search.</strong> Type in the search box to light up matching books on the shelf.</li>
+      <li data-i18n-html="about.can4"><strong>Correct.</strong> If a title is wrong, open the book and choose &ldquo;Fix this entry&rdquo; to rename it or remove its outline.</li>
+      <li data-i18n-html="about.can5"><strong>Keep and share.</strong> Download the shelf as a single web page, or as a zip to host or edit yourself.</li>
     </ul>
 
-    <h3>How to use it</h3>
+    <h3 data-i18n="about.how">How to use it</h3>
     <ol>
-      <li>Add your Anthropic API key under &ldquo;Your API key&rdquo;. Scans are billed to your Anthropic account, roughly $0.40&ndash;$0.75 each.</li>
-      <li>Take a photo of one bookcase or a few shelves, facing the spines.</li>
-      <li>Choose the photo under &ldquo;Scan a bookshelf&rdquo; and select &ldquo;Scan bookshelf&rdquo;. A scan takes a minute or two.</li>
-      <li>Explore the result, fix anything that is off, and give the shelf a name.</li>
-      <li>Download it. To change a downloaded shelf later, bring it back with &ldquo;Open a saved shelf&rdquo;.</li>
+      <li data-i18n="about.how1">Add your Anthropic API key under &ldquo;Your API key&rdquo;. Scans are billed to your Anthropic account, roughly $0.40&ndash;$0.75 each.</li>
+      <li data-i18n="about.how2">Take a photo of one bookcase or a few shelves, facing the spines.</li>
+      <li data-i18n="about.how3">Choose the photo under &ldquo;Scan a bookshelf&rdquo; and select &ldquo;Scan bookshelf&rdquo;. A scan takes a minute or two.</li>
+      <li data-i18n="about.how4">Explore the result, fix anything that is off, and give the shelf a name.</li>
+      <li data-i18n="about.how5">Download it. To change a downloaded shelf later, bring it back with &ldquo;Open a saved shelf&rdquo;.</li>
     </ol>
 
-    <h3>Tips for a good scan</h3>
+    <h3 data-i18n="about.tips">Tips for a good scan</h3>
     <ul>
-      <li>Good light and a sharp photo matter most: if you can read a spine in the photo, the scan usually can too.</li>
-      <li>Leaning books are fine. Books cut off by the edge of the photo are skipped unless they can still be identified.</li>
-      <li>For a large bookcase, several closer photos work better than one distant one.</li>
+      <li data-i18n="about.tip1">Good light and a sharp photo matter most: if you can read a spine in the photo, the scan usually can too.</li>
+      <li data-i18n="about.tip2">Leaning books are fine. Books cut off by the edge of the photo are skipped unless they can still be identified.</li>
+      <li data-i18n="about.tip3">For a large bookcase, several closer photos work better than one distant one.</li>
     </ul>
 
-    <h3>Your photos and data</h3>
+    <h3 data-i18n="about.data">Your photos and data</h3>
     <ul>
-      <li>Bookshelf has no server of its own. Your photo goes straight from your browser to Anthropic&rsquo;s Claude for analysis, using your API key.</li>
-      <li>Your API key is stored in this browser only: until you close the tab, or on this device if you tick &ldquo;Remember&rdquo;. It is sent only to Anthropic.</li>
-      <li>Shelves are saved only in this browser. Clearing the browser&rsquo;s site data removes them, so download the ones you want to keep.</li>
-      <li>Opening a book looks it up at Open Library, which sends that book&rsquo;s title and author there.</li>
+      <li data-i18n="about.data1">Bookshelf has no server of its own. Your photo goes straight from your browser to Anthropic&rsquo;s Claude for analysis, using your API key.</li>
+      <li data-i18n="about.data2">Your API key is stored in this browser only: until you close the tab, or on this device if you tick &ldquo;Remember&rdquo;. It is sent only to Anthropic.</li>
+      <li data-i18n="about.data3">Shelves are saved only in this browser. Clearing the browser&rsquo;s site data removes them, so download the ones you want to keep.</li>
+      <li data-i18n="about.data4">Opening a book looks it up at Open Library, which sends that book&rsquo;s title and author there.</li>
     </ul>
 
-    <p class="hint">Titles are read by AI and can be wrong, especially on worn, thin or partly hidden spines.</p>
+    <p data-i18n="about.data5" class="hint">Titles are read by AI and can be wrong, especially on worn, thin or partly hidden spines.</p>
   </dialog>
 </body>
 </html>

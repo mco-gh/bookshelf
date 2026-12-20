@@ -13,8 +13,6 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-const displayTitle = (book) => book.title || 'Unidentified book';
-
 const lookups = new Map();
 
 /** Look the book up on Open Library for a cover, year and canonical page. */
@@ -34,12 +32,12 @@ function lookUp(book) {
   return lookups.get(key);
 }
 
-function linksFor(book, match) {
+function linksFor(book, match, t) {
   const query = encodeURIComponent(`${book.title} ${book.author}`.trim());
   return [
     ['Open Library', match?.key ? `https://openlibrary.org${match.key}` : `https://openlibrary.org/search?q=${query}`],
     ['Google Books', `https://www.google.com/search?tbm=bks&q=${query}`],
-    ['Libraries (WorldCat)', `https://search.worldcat.org/search?q=${query}`],
+    [t('viewer.libraries'), `https://search.worldcat.org/search?q=${query}`],
     ['Bookshop.org', `https://bookshop.org/search?keywords=${query}`],
   ];
 }
@@ -51,6 +49,8 @@ function linksFor(book, match) {
  * @param {{name: string, width: number, height: number, books: object[]}} shelf
  * @param {object} options
  * @param {string} options.imageUrl
+ * @param {(key: string, vars?: object) => string} options.t  the text for a key, with its {placeholders} filled in
+ * @param {(key: string, n: number, vars?: object) => string} options.tn  the same, for text that depends on a count
  * @param {(book: object, changes: {title: string, author: string}) => Promise<object>} [options.onEdit]
  *   Called when a book is renamed; resolves to the updated book. Omit both callbacks for a read-only shelf.
  * @param {(book: object) => Promise<void>} [options.onRemove]
@@ -58,8 +58,9 @@ function linksFor(book, match) {
  * @param {string} [options.idPrefix]  needed when more than one shelf is mounted on a page
  * @returns {{destroy: () => void}}
  */
-export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = false, idPrefix = '' }) {
+export function mountShelf(root, shelf, { imageUrl, t, tn, onEdit, onRemove, compact = false, idPrefix = '' }) {
   const editable = Boolean(onEdit && onRemove);
+  const displayTitle = (book) => book.title || t('viewer.unidentified');
   // Element ids are prefixed so two shelves can be on one page.
   const id = (name) => `${idPrefix}${name}`;
   let books = shelf.books;
@@ -79,14 +80,14 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
     enterkeyhint: 'search',
   });
   const filterStatus = el('p', { class: 'hint', role: 'status' });
-  const filterForm = el('form', { class: 'filter' }, el('label', { for: id('shelf-filter'), text: 'Find a book on this shelf' }), filterInput, filterStatus);
+  const filterForm = el('form', { class: 'filter' }, el('label', { for: id('shelf-filter'), text: t('viewer.find') }), filterInput, filterStatus);
   filterForm.addEventListener('submit', (event) => event.preventDefault());
 
-  const image = el('img', { src: imageUrl, width: shelf.width, height: shelf.height, alt: `Photo of the bookshelf “${shelf.name}”` });
+  const image = el('img', { src: imageUrl, width: shelf.width, height: shelf.height, alt: t('viewer.photo', { name: shelf.name }) });
   const spines = el('div');
   const shelfBox = el('div', { class: 'shelf' }, image, spines);
 
-  const listTitle = el('h2', { id: id('shelf-list-title'), text: 'All books' });
+  const listTitle = el('h2', { id: id('shelf-list-title'), text: t('viewer.all') });
   const list = el('ol', { class: 'book-list', 'aria-labelledby': id('shelf-list-title') });
 
   // Details dialog
@@ -100,10 +101,10 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
   const dialog = el(
     'dialog',
     { closedby: 'any', 'aria-labelledby': id('book-title') },
-    el('div', { class: 'dialog-head' }, title, el('form', { method: 'dialog' }, el('button', { class: 'icon-button', 'aria-label': 'Close', autofocus: '', text: '×' }))),
+    el('div', { class: 'dialog-head' }, title, el('form', { method: 'dialog' }, el('button', { class: 'icon-button', 'aria-label': t('viewer.close'), autofocus: '', text: '×' }))),
     author,
     el('div', { class: 'book-body' }, cover, el('div', {}, meta, blurb, note)),
-    el('h3', { text: 'Find this book' }),
+    el('h3', { text: t('viewer.where') }),
     links,
   );
 
@@ -115,16 +116,16 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
     editTitle = el('input', { type: 'text', id: id('edit-title'), name: 'title', required: '', maxlength: '300' });
     editAuthor = el('input', { type: 'text', id: id('edit-author'), name: 'author', maxlength: '300' });
     editStatus = el('p', { class: 'hint', role: 'status' });
-    const removeButton = el('button', { type: 'button', class: 'danger', text: 'Remove this outline' });
+    const removeButton = el('button', { type: 'button', class: 'danger', text: t('viewer.remove') });
     const editForm = el(
       'form',
       { class: 'edit-form' },
-      el('div', { class: 'field' }, el('label', { for: id('edit-title') }, 'Title ', el('span', { 'aria-hidden': 'true', text: '*' })), editTitle),
-      el('div', { class: 'field' }, el('label', { for: id('edit-author'), text: 'Author' }), editAuthor),
-      el('div', { class: 'actions' }, el('button', { type: 'submit', class: 'primary', text: 'Save changes' }), removeButton),
+      el('div', { class: 'field' }, el('label', { for: id('edit-title') }, t('viewer.title'), ' ', el('span', { 'aria-hidden': 'true', text: '*' })), editTitle),
+      el('div', { class: 'field' }, el('label', { for: id('edit-author'), text: t('viewer.author') }), editAuthor),
+      el('div', { class: 'actions' }, el('button', { type: 'submit', class: 'primary', text: t('viewer.save') }), removeButton),
       editStatus,
     );
-    editDetails = el('details', {}, el('summary', { text: 'Fix this entry' }), editForm);
+    editDetails = el('details', {}, el('summary', { text: t('viewer.fix') }), editForm);
     dialog.append(editDetails);
 
     editForm.addEventListener('submit', async (event) => {
@@ -134,20 +135,20 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
         books = books.map((book) => (book.id === updated.id ? updated : book));
         render();
         fillDialog(updated);
-        editStatus.textContent = 'Saved.';
+        editStatus.textContent = t('viewer.saved');
       } catch {
-        editStatus.textContent = 'Could not save the change.';
+        editStatus.textContent = t('viewer.saveFailed');
       }
     });
     removeButton.addEventListener('click', async () => {
-      if (!confirm(`Remove the outline for “${displayTitle(currentBook)}”? This cannot be undone.`)) return;
+      if (!confirm(t('viewer.removeAsk', { title: displayTitle(currentBook) }))) return;
       try {
         await onRemove(currentBook);
         books = books.filter((book) => book.id !== currentBook.id);
         dialog.close();
         render();
       } catch {
-        editStatus.textContent = 'Could not remove the outline.';
+        editStatus.textContent = t('viewer.removeFailed');
       }
     });
   }
@@ -201,7 +202,7 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
       button.addEventListener('click', () => openBook(book.id));
 
       const tip = el('div', { popover: 'hint', id: tipId, class: 'tip' }, el('strong', { text: displayTitle(book) }));
-      if (book.author) tip.append(' ', el('span', { text: `by ${book.author}` }));
+      if (book.author) tip.append(' ', el('span', { text: t('viewer.by', { author: book.author }) }));
       nodes.push(button, tip);
     }
     spines.replaceChildren(...nodes);
@@ -214,7 +215,7 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
     for (const book of books) {
       if (manyShelves && book.shelf !== shelfNumber) {
         shelfNumber = book.shelf;
-        items.push(el('li', { class: 'shelf-heading', text: `Shelf ${shelfNumber}` }));
+        items.push(el('li', { class: 'shelf-heading', text: t('viewer.shelf', { n: shelfNumber }) }));
       }
       const button = el('button', { type: 'button' }, displayTitle(book));
       if (book.author) button.append(el('span', { class: 'who', text: book.author }));
@@ -236,16 +237,15 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
     }
     for (const heading of list.querySelectorAll('.shelf-heading')) heading.hidden = Boolean(query);
     shelfBox.classList.toggle('filtering', Boolean(query));
-    filterStatus.textContent = query ? `${matches} of ${books.length} books match.` : '';
+    filterStatus.textContent = query ? tn('viewer.matches', books.length, { found: matches }) : '';
   }
   filterInput.addEventListener('input', applyFilter);
 
   function render() {
     const unidentified = books.filter((b) => !b.title).length;
-    summary.textContent =
-      `${books.length} books` +
-      (unidentified ? `, ${unidentified} not identified` : '') +
-      '. Hover over or tab to a spine for its title; select it for details.';
+    summary.textContent = unidentified
+      ? tn('viewer.summarySome', books.length, { unknown: unidentified })
+      : tn('viewer.summary', books.length);
     renderSpines();
     renderList();
     applyFilter();
@@ -255,23 +255,23 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
 
   function renderLinks(book, match) {
     links.replaceChildren(
-      ...linksFor(book, match).map(([label, href]) => el('li', {}, el('a', { href, target: '_blank', rel: 'noopener noreferrer', text: label }))),
+      ...linksFor(book, match, t).map(([label, href]) => el('li', {}, el('a', { href, target: '_blank', rel: 'noopener noreferrer', text: label }))),
     );
   }
 
   function fillDialog(book) {
     currentBook = book;
     title.textContent = displayTitle(book);
-    author.textContent = book.author ? `by ${book.author}` : '';
+    author.textContent = book.author ? t('viewer.by', { author: book.author }) : '';
     meta.textContent = book.genre;
     blurb.textContent = book.blurb;
-    const fixHint = editable ? ' You can name it below.' : '';
+    const fixHint = editable ? ` ${t('viewer.nameBelow')}` : '';
     note.textContent = !book.title
       ? book.spineText
-        ? `The spine could not be matched to a book. Text read from it: “${book.spineText}”.${fixHint}`
-        : `The spine could not be read.${fixHint}`
+        ? t('viewer.noMatch', { text: book.spineText }) + fixHint
+        : t('viewer.unreadable') + fixHint
       : book.legibility === 'partial'
-        ? 'Identified from a partly legible spine, so worth a second look.'
+        ? t('viewer.partial')
         : '';
     cover.hidden = true;
     cover.removeAttribute('src');
@@ -283,7 +283,7 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
     }
 
     if (!book.title) {
-      links.replaceChildren(el('li', { class: 'hint', text: 'This book has not been identified, so there is nothing to search for.' }));
+      links.replaceChildren(el('li', { class: 'hint', text: t('viewer.nothing') }));
       return;
     }
     renderLinks(book, null);
@@ -291,7 +291,7 @@ export function mountShelf(root, shelf, { imageUrl, onEdit, onRemove, compact = 
       if (currentBook !== book || !match) return;
       renderLinks(book, match);
       if (match.first_publish_year) {
-        meta.textContent = [book.genre, `First published ${match.first_publish_year}`].filter(Boolean).join(' · ');
+        meta.textContent = [book.genre, t('viewer.published', { year: match.first_publish_year })].filter(Boolean).join(' · ');
       }
       if (match.cover_i) {
         cover.src = `https://covers.openlibrary.org/b/id/${match.cover_i}-M.jpg`;

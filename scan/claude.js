@@ -3,6 +3,7 @@
 
 import { Anthropic, betaZodOutputFormat } from '../vendor/anthropic.js';
 import { ScanError } from './errors.js';
+import { t } from '../i18n.js';
 
 export const MODEL = 'claude-opus-5-5';
 export const EFFORT = 'high';
@@ -49,31 +50,31 @@ export function createAsk(apiKey) {
       });
     } catch (error) {
       if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
-        throw new ScanError('Anthropic did not accept that API key. Check it under “Your API key” and try again.');
+        throw new ScanError(t('error.key'));
       }
       if (error instanceof Anthropic.RateLimitError) {
-        throw new ScanError('Your Anthropic account hit its rate limit. Wait a minute and scan again.');
+        throw new ScanError(t('error.rate'));
       }
       if (error instanceof Anthropic.BadRequestError && /credit balance/i.test(error.message)) {
-        throw new ScanError('The Anthropic account for this key has no credit. Add credits under Billing in the Claude Console, then scan again.');
+        throw new ScanError(t('error.credit'));
       }
       if (error instanceof Anthropic.BadRequestError) {
-        throw new ScanError(`Anthropic rejected the request: ${error.message}`);
+        throw new ScanError(t('error.rejected', { why: error.message }));
       }
       if (error instanceof Anthropic.APIConnectionError) {
-        throw new ScanError('Could not reach Anthropic. Check your internet connection and try again.');
+        throw new ScanError(t('error.network'));
       }
       if (error instanceof Anthropic.APIError) {
-        throw new ScanError(`Anthropic returned an error (${error.status}). Try again in a moment.`);
+        throw new ScanError(t('error.status', { status: error.status }));
       }
       throw error;
     }
 
-    if (response.stop_reason === 'refusal') throw new ScanError('The model declined to analyse this image.');
+    if (response.stop_reason === 'refusal') throw new ScanError(t('error.declined'));
     if (response.stop_reason === 'max_tokens') {
-      throw new ScanError('The model ran out of room describing this shelf. Try a photo with fewer books in it.');
+      throw new ScanError(t('error.room'));
     }
-    if (!response.parsed_output) throw new ScanError('The model returned a reply that could not be read.');
+    if (!response.parsed_output) throw new ScanError(t('error.reply'));
     return { output: response.parsed_output, usage: response.usage };
   };
 }

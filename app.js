@@ -4,6 +4,10 @@
 import { buildHtmlFile, buildZipFile, download, fileStem, importShelfFile } from './export.js';
 import { deleteShelf, getShelf, listShelves, saveShelf } from './store.js';
 import { mountShelf } from './viewer.js';
+import { language, languagePicker, locale, startLanguage, t, tn } from './i18n.js';
+import { NOTES } from './demo/notes.js';
+
+startLanguage('bookshelf.lang');
 
 // `interestfor` (hover/focus/long-press tooltips) is native in Chromium only.
 if (!('interestForElement' in HTMLButtonElement.prototype)) {
@@ -48,11 +52,23 @@ const newId = () => crypto.randomUUID().replaceAll('-', '').slice(0, 12);
 // --- Home-page example ----------------------------------------------------------
 // A real scanned shelf, small, so the first thing a visitor sees is what the app makes.
 
+let demoShelf;
+let demoMounted;
+/** The example, with its books described in the language you're using. */
+function showDemo() {
+  if (!demoShelf) return;
+  const notes = NOTES[language()];
+  const books = demoShelf.books.map((book, i) => (notes ? { ...book, genre: notes[i][0], blurb: notes[i][1] } : book));
+  demoMounted?.destroy();
+  demoMounted = mountShelf($('demo-root'), { ...demoShelf, books }, { imageUrl: 'demo/games.jpg', t, tn, compact: true, idPrefix: 'demo-' });
+}
+
 fetch('demo/games.json')
   .then((response) => (response.ok ? response.json() : Promise.reject()))
   .then((demo) => {
     $('demo-root').style.aspectRatio = '';
-    mountShelf($('demo-root'), demo, { imageUrl: 'demo/games.jpg', compact: true, idPrefix: 'demo-' });
+    demoShelf = demo;
+    showDemo();
   })
   .catch(() => {
     document.querySelector('.demo').hidden = true; // the app works without its example
@@ -70,8 +86,8 @@ const readKey = () => sessionStorage.getItem(KEY_NAME) ?? localStorage.getItem(K
 function showKeyState() {
   const key = readKey();
   $('key-state').textContent = key
-    ? `A key ending in …${key.slice(-4)} is saved ${localStorage.getItem(KEY_NAME) ? 'on this device' : 'until you close this tab'}.`
-    : 'No key saved yet.';
+    ? t(localStorage.getItem(KEY_NAME) ? 'key.onDevice' : 'key.untilClose', { end: key.slice(-4) })
+    : t('key.none');
   $('forget-key').hidden = !key;
 }
 
@@ -111,13 +127,13 @@ uploadForm.addEventListener('submit', async (event) => {
   $('scan-error').textContent = '';
   $('scan-progress').hidden = false;
   bar.removeAttribute('value'); // indeterminate until the scan reports steps
-  $('scan-status').textContent = 'Getting ready…';
+  $('scan-status').textContent = t('scan.ready');
 
   try {
     const key = readKey();
     if (!key) {
       $('api-key').focus();
-      throw Object.assign(new Error('Add your Anthropic API key above first. Scanning uses your own key.'), { name: 'ScanError' });
+      throw Object.assign(new Error(t('scan.needKey')), { name: 'ScanError' });
     }
     // The scanner and the Claude SDK are only downloaded when a scan starts.
     const [{ scanPhoto }, { createAsk }] = await Promise.all([import('./scan/pipeline.js'), import('./scan/claude.js')]);
@@ -140,12 +156,12 @@ uploadForm.addEventListener('submit', async (event) => {
       image: result.image,
     });
     uploadForm.reset();
-    $('scan-status').textContent = 'Scan complete.';
+    $('scan-status').textContent = t('scan.complete');
     location.hash = `#/shelf/${shelf.id}`;
   } catch (error) {
     $('scan-status').textContent = '';
     console.error(error);
-    $('scan-error').textContent = error.name === 'ScanError' ? error.message : 'The scan failed unexpectedly. Reload the page and try again.';
+    $('scan-error').textContent = error.name === 'ScanError' ? error.message : t('scan.failed');
   } finally {
     submit.disabled = false;
     $('scan-progress').hidden = true;
@@ -209,13 +225,13 @@ async function showHome() {
   document.title = 'Bookshelf';
 
   const shelves = await listShelves();
-  const formatDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+  const formatDate = new Intl.DateTimeFormat(locale(), { dateStyle: 'medium' });
   $('library').hidden = shelves.length === 0;
   $('scan-list').replaceChildren(
     ...shelves.map((shelf) => {
-      const remove = el('button', { type: 'button', class: 'danger', 'aria-label': `Delete ${shelf.name}`, text: 'Delete' });
+      const remove = el('button', { type: 'button', class: 'danger', 'aria-label': t('delete.name', { name: shelf.name }), text: t('delete') });
       remove.addEventListener('click', async () => {
-        if (!confirm(`Delete “${shelf.name}” from this browser? Any file you downloaded is not affected.`)) return;
+        if (!confirm(t('delete.ask', { name: shelf.name }))) return;
         await deleteShelf(shelf.id);
         showHome();
       });
@@ -230,7 +246,7 @@ async function showHome() {
             'div',
             {},
             el('a', { href: `#/shelf/${shelf.id}`, text: shelf.name }),
-            el('p', { class: 'hint', text: `${shelf.books.length} books · ${formatDate.format(new Date(shelf.createdAt))}` }),
+            el('p', { class: 'hint', text: `${tn('books', shelf.books.length)} · ${formatDate.format(new Date(shelf.createdAt))}` }),
           ),
           remove,
         ),
@@ -258,6 +274,8 @@ async function showShelf(id) {
 
   mounted = mountShelf($('shelf-root'), shelf, {
     imageUrl: imageUrlFor(shelf.image),
+    t,
+    tn,
     // Corrections are saved straight back to this browser's copy.
     async onEdit(book, { title, author }) {
       const changed = title !== book.title || author !== book.author;
@@ -280,12 +298,12 @@ async function showShelf(id) {
 
 async function saveAs(build, extension) {
   const status = $('download-status');
-  status.textContent = 'Preparing download…';
+  status.textContent = t('download.preparing');
   try {
     download(await build(currentShelf), `${fileStem(currentShelf)}.${extension}`);
-    status.textContent = `Downloaded ${fileStem(currentShelf)}.${extension}.`;
+    status.textContent = t('download.done', { file: `${fileStem(currentShelf)}.${extension}` });
   } catch {
-    status.textContent = 'The download could not be prepared. Check your connection and try again.';
+    status.textContent = t('download.failed');
   }
 }
 $('download-html').addEventListener('click', () => saveAs(buildHtmlFile, 'html'));
@@ -299,7 +317,7 @@ $('rename-form').addEventListener('submit', async (event) => {
   await saveShelf(currentShelf);
   $('viewer-title').textContent = name;
   document.title = `${name} · Bookshelf`;
-  $('download-status').textContent = 'Renamed.';
+  $('download-status').textContent = t('renamed');
 });
 
 // --- Routing ------------------------------------------------------------------------
@@ -312,6 +330,12 @@ function route() {
 
 addEventListener('hashchange', route);
 route();
+
+languagePicker($('lang'), () => {
+  showKeyState();
+  showDemo();
+  route();
+});
 
 // ── Appearance: Light (the default), Dark or System, saved in this browser. The choice is written
 // to <meta name="color-scheme">, which the stylesheet follows. ──

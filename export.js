@@ -4,6 +4,8 @@
 //   - one .html file with the photo, data and viewer all embedded
 //   - a .zip of index.html + image.jpg + books.js, for hosting or hand-editing
 
+import { language, t } from './i18n.js';
+
 const FORMAT = 'shelf-scanner';
 
 // --- Page template ------------------------------------------------------------
@@ -24,6 +26,12 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.ch
 // Text placed inside a <script> element must not contain a closing script tag.
 const safeForScript = (source) => source.replace(/<\/(script)/gi, '<\\/$1');
 
+/** The viewer's text in the language you're using now, for the downloaded page to carry. */
+async function viewerText() {
+  const { default: en } = await import('./languages/en.js');
+  return Object.fromEntries(Object.keys(en.strings).filter((key) => key.startsWith('viewer.')).map((key) => [key, t(key)]));
+}
+
 function shelfData(shelf) {
   const { name, createdAt, width, height, books } = shelf;
   return { format: FORMAT, version: 1, name, createdAt, width, height, books };
@@ -37,12 +45,13 @@ function shelfData(shelf) {
  */
 async function pageHtml(shelf, { imageSrc, inlineData }) {
   const { css, viewer, polyfill } = await loadAssets();
+  const text = await viewerText();
   const name = escapeHtml(shelf.name);
   const data = inlineData
     ? `<script type="application/json" id="shelf-data">${JSON.stringify(shelfData(shelf)).replace(/</g, '\\u003c')}</script>`
     : '<script src="books.js"></script>';
   return `<!doctype html>
-<html lang="en">
+<html lang="${language()}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,7 +66,7 @@ ${css}
 <main>
 <h1>${name}</h1>
 <div id="shelf-root"></div>
-<noscript><p>This page needs JavaScript to make the book spines interactive.</p></noscript>
+<noscript><p>${escapeHtml(t('viewer.noscript'))}</p></noscript>
 <img id="shelf-photo" src="${imageSrc}" alt="" hidden>
 </main>
 ${data}
@@ -71,8 +80,12 @@ if (!('interestForElement' in HTMLButtonElement.prototype)) {
   script.textContent = document.getElementById('interestfor-polyfill').textContent;
   document.head.append(script);
 }
+const text = ${JSON.stringify(text).replace(/</g, '\\u003c')};
+const t = (key, vars = {}) => text[key].replace(/\\{(\\w+)\\}/g, (all, name) => vars[name] ?? all);
+const plural = new Intl.PluralRules('${language()}');
+const tn = (key, n, vars = {}) => t(key + (plural.select(n) === 'one' ? '.one' : '.other'), { n, ...vars });
 const shelf = window.SHELF_DATA ?? JSON.parse(document.getElementById('shelf-data').textContent);
-mountShelf(document.getElementById('shelf-root'), shelf, { imageUrl: document.getElementById('shelf-photo').src });
+mountShelf(document.getElementById('shelf-root'), shelf, { imageUrl: document.getElementById('shelf-photo').src, t, tn });
 </script>
 </body>
 </html>
@@ -256,7 +269,7 @@ function cleanShelf(data, fallbackName) {
  */
 export async function importShelfFile(file) {
   const fallbackName = file.name.replace(/\.[a-z0-9]+$/i, '');
-  const problem = new Error('That file is not a shelf saved by Bookshelf. Choose a .html or .zip file you downloaded from here.');
+  const problem = new Error(t('open.bad'));
   try {
     const buffer = await file.arrayBuffer();
     const isZip = new DataView(buffer).getUint32(0, true) === 0x04034b50;
