@@ -14,15 +14,75 @@ To try it without Google, open `test/demo.html` from a local web server. It runs
 
 ### Setting up the Google project
 
-Do this once, in the [Google Cloud console](https://console.cloud.google.com/). Don't attach a billing account: Drive's Standard Tier is free and slows down rather than charging if it's ever over its limits.
+Do this once. Each link opens the right page of the Google Cloud console. **On every page, check that the project menu at the top left says Bookshelf**, because the console opens whichever project you used last.
 
-1. Create a project called Bookshelf, and enable the **Google Drive API** in it.
-2. Under **Google Auth Platform**, set the app up with the audience **External**. Under **Branding**, enter the name Bookshelf, the home page `https://mco.dev/bookshelf/`, the privacy policy `https://mco.dev/privacy/#bookshelf` and the authorized domain `mco.dev`.
-3. Under **Data Access**, add the scope `https://www.googleapis.com/auth/drive.file` and no others. It's a non-sensitive scope, so it needs no security review.
-4. Under **Clients**, create a client of type **Web application**. Authorized JavaScript origins: `https://mco.dev`, plus `http://localhost:4174` and `http://localhost:4175` for testing. It needs no redirect URIs. Copy the client ID into `config.js`; the client secret isn't used.
-5. Under **APIs & Services → Credentials**, create an **API key**. Restrict it to the websites `https://mco.dev/*`, `http://localhost:4174/*` and `http://localhost:4175/*`, and to the Google Drive API. Copy it into `config.js`.
-6. Under **Audience**, choose **Publish app**. Until then only the test users you list can share.
-7. Under **Branding**, verify the branding so that Google's sign-in window shows the app's name. Google asks you to prove you own mco.dev in Search Console.
+#### Part 1: get it working for you
+
+**1. Create the project**
+
+1. Open [New project](https://console.cloud.google.com/projectcreate), name it `Bookshelf` and click **Create**.
+2. If the form insists on a billing account, choose one, then disconnect it once the project exists: open [Billing projects](https://console.cloud.google.com/billing/projects), find the Bookshelf row, and choose **⋮ → Disable billing**. Sharing doesn't need billing, and without it nothing can be charged.
+
+**2. Turn on the Drive API**
+
+1. Open the [Google Drive API page](https://console.cloud.google.com/apis/library/drive.googleapis.com) and click the blue **Enable** button. If it says **Manage** instead, it's already on.
+
+**3. Describe the app to Google**
+
+1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and click **Get started**. (To find it by hand, type "Google Auth Platform" in the search box at the top of the console.)
+2. App name: `Bookshelf`. User support email: yours; people see it when they sign in. Click **Next**.
+3. Audience: **External**. Click **Next**.
+4. Contact information: your email. Click **Next**, agree to the policy, then click **Continue** and **Create**.
+5. Open [Audience](https://console.cloud.google.com/auth/audience). Under **Test users**, click **Add users** and add your own Google address.
+6. Open [Data Access](https://console.cloud.google.com/auth/scopes) and click **Add or remove scopes**. Tick the one ending in `/auth/drive.file`, or paste this into the box for adding scopes by hand. Don't add any others. Click **Update**, then **Save**.
+
+   ```
+   https://www.googleapis.com/auth/drive.file
+   ```
+
+**4. Create the client ID**
+
+1. Open [Clients](https://console.cloud.google.com/auth/clients) and click **Create client**.
+2. Application type: **Web application**. Name: `Bookshelf`.
+3. Under **Authorized JavaScript origins**, add these three, with no slash at the end. Leave **Authorized redirect URIs** empty.
+
+   ```
+   https://mco.dev
+   http://localhost:4174
+   http://localhost:4175
+   ```
+
+4. Click **Create**, and paste the **client ID** (it ends in `.apps.googleusercontent.com`) into `clientId` in `config.js`. Ignore the client secret, and never put it in this repo.
+
+**5. Create the API key**
+
+1. Open [Credentials](https://console.cloud.google.com/apis/credentials) and choose **Create credentials → API key**.
+2. Restrict it to **Websites**, and add these three. Unlike the origins above, they end in `/*`.
+
+   ```
+   https://mco.dev/*
+   http://localhost:4174/*
+   http://localhost:4175/*
+   ```
+
+3. Under **API restrictions**, choose **Restrict key** and pick **Google Drive API**. If it isn't in the list, step 2 hasn't been done in this project.
+4. Save, and paste the key into `apiKey` in `config.js`.
+
+The client ID and API key aren't secrets: every visitor's browser sees them, and the restrictions limit where they work. Changes can take a few minutes to reach Google's servers.
+
+Now test it from a local web server on port 4174 or 4175, signing in with the address you added as a test user.
+
+#### Part 2: open it to everyone
+
+1. Open [Branding](https://console.cloud.google.com/auth/branding) and fill in the following, then save.
+   - Application home page: `https://mco.dev/bookshelf/`
+   - Privacy policy: `https://mco.dev/privacy/#bookshelf` (publish what it says about Google Drive first)
+   - Authorized domain: `mco.dev`
+2. Prove you own mco.dev in [Search Console](https://search.google.com/search-console), with the same Google account.
+3. Open [Audience](https://console.cloud.google.com/auth/audience) and click **Publish app**. Until you do, only your test users can share.
+4. Back in [Branding](https://console.cloud.google.com/auth/branding), click **Verify branding**, so that Google's sign-in window shows the app's name. Google says it usually takes a few minutes, or a few days if a person has to check it.
+
+Then push `config.js`, which switches sharing on.
 
 ## Vendored code
 
