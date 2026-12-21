@@ -860,7 +860,19 @@ input[type='password'] {
   padding-block: 0.6rem;
 }
 
-/* Saving and opening shelves */
+/* Saving, sharing and opening shelves */
+
+.actions[hidden] {
+  display: none;
+}
+
+#share-link {
+  inline-size: 100%;
+}
+
+#share-confirm p {
+  max-inline-size: 60ch;
+}
 
 .open-saved,
 .key,

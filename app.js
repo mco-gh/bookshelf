@@ -1,7 +1,9 @@
 // Bookshelf: scan a photo, keep the result in this browser, browse it, and
-// download it as a file. Everything runs in the page; there is no server.
+// download it as a file or share it from Google Drive. Everything runs in the page;
+// there is no server.
 
-import { buildHtmlFile, buildZipFile, download, fileStem, importShelfFile } from './export.js';
+import * as drive from './drive.js';
+import { buildHtmlFile, buildSharedFile, buildZipFile, download, fileStem, importShelfFile, readSharedFile } from './export.js';
 import { deleteShelf, getShelf, listShelves, saveShelf } from './store.js';
 import { mountShelf } from './viewer.js';
 import { language, languagePicker, locale, startLanguage, t, tn } from './i18n.js';
@@ -231,7 +233,7 @@ async function showHome() {
     ...shelves.map((shelf) => {
       const remove = el('button', { type: 'button', class: 'danger', 'aria-label': t('delete.name', { name: shelf.name }), text: t('delete') });
       remove.addEventListener('click', async () => {
-        if (!confirm(t('delete.ask', { name: shelf.name }))) return;
+        if (!confirm(t(shelf.shared ? 'delete.askShared' : 'delete.ask', { name: shelf.name }))) return;
         await deleteShelf(shelf.id);
         showHome();
       });
@@ -257,19 +259,32 @@ async function showHome() {
 
 // --- Shelf page -------------------------------------------------------------------
 
+/** Clear the shelf page and show or hide the parts for the shelf's owner. */
+function resetViewer(isMine) {
+  mounted?.destroy();
+  mounted = null;
+  currentShelf = null;
+  releaseImageUrls();
+  for (const id of ['download-status', 'share-status', 'share-error', 'shared-status', 'shared-error']) $(id).textContent = '';
+  $('shared-note').hidden = isMine;
+  $('keep').hidden = !isMine;
+  $('share').hidden = !isMine || !drive.canShare();
+  $('home').hidden = true;
+  $('viewer').hidden = false;
+}
+
 async function showShelf(id) {
   const shelf = await getShelf(id);
   if (!shelf) {
     location.hash = '#/';
     return;
   }
-  mounted?.destroy();
-  releaseImageUrls();
+  resetViewer(true);
   currentShelf = shelf;
+  showShareState();
 
   $('viewer-title').textContent = shelf.name;
   $('shelf-name').value = shelf.name;
-  $('download-status').textContent = '';
   document.title = `${shelf.name} · Bookshelf`;
 
   mounted = mountShelf($('shelf-root'), shelf, {
@@ -291,9 +306,130 @@ async function showShelf(id) {
     },
   });
 
-  $('home').hidden = true;
-  $('viewer').hidden = false;
   $('viewer-title').focus();
+}
+
+// --- Sharing a link -----------------------------------------------------------------
+
+function showShareState(confirming = false) {
+  const link = currentShelf.shared;
+  $('share-start').hidden = Boolean(link) || confirming;
+  $('share-confirm').hidden = Boolean(link) || !confirming;
+  $('share-done').hidden = !link;
+  $('share-link').value = link ? drive.linkUrl(link) : '';
+  $('share-send').hidden = !navigator.share;
+  // Google's script has to be there before a click can open its sign-in window.
+  if (link && drive.canShare()) drive.prepare().catch(() => {});
+}
+
+/** Record a shelf's link, even if they've moved to another page or edited it meanwhile. */
+async function setShared(id, link) {
+  const saved = await getShelf(id);
+  if (saved) {
+    if (link) saved.shared = link;
+    else delete saved.shared;
+    await saveShelf(saved);
+  }
+  if (currentShelf?.id === id) {
+    currentShelf.shared = link;
+    showShareState();
+  }
+}
+
+/** Run one sharing step, with the buttons off and its progress or problem shown. */
+async function shareStep(working, done, action) {
+  const { id } = currentShelf;
+  const buttons = $('share').querySelectorAll('button');
+  const say = (where, text) => {
+    if (currentShelf?.id === id) $(where).textContent = text;
+  };
+  for (const button of buttons) button.disabled = true;
+  say('share-error', '');
+  say('share-status', working);
+  try {
+    await action(currentShelf);
+    say('share-status', done);
+  } catch (error) {
+    console.error(error);
+    say('share-status', '');
+    say('share-error', t(`share.error.${error.name === 'DriveError' && error.code !== 'missing' ? error.code : 'failed'}`));
+  } finally {
+    for (const button of buttons) button.disabled = false;
+  }
+}
+
+$('share-begin').addEventListener('click', async () => {
+  showShareState(true);
+  await shareStep('', '', () => drive.prepare());
+  $('share-google').focus();
+});
+$('share-cancel').addEventListener('click', () => {
+  $('share-error').textContent = '';
+  showShareState();
+  $('share-begin').focus();
+});
+
+async function saveToDrive(shelf) {
+  await drive.prepare();
+  const link = await drive.share({ name: `${shelf.name} (Bookshelf).json`, makeFile: () => buildSharedFile(shelf), link: shelf.shared });
+  await setShared(shelf.id, link);
+}
+$('share-google').addEventListener('click', async () => {
+  await shareStep(t('share.saving'), t('share.ready'), saveToDrive);
+  if (currentShelf?.shared) $('share-copy').focus();
+});
+$('share-update').addEventListener('click', () => shareStep(t('share.saving'), t('share.updated'), saveToDrive));
+$('share-stop').addEventListener('click', async () => {
+  if (!confirm(t('share.stopAsk'))) return;
+  await shareStep(t('share.stopping'), t('share.stopped'), async (shelf) => {
+    await drive.prepare();
+    await drive.stopSharing(shelf.shared);
+    await setShared(shelf.id, undefined);
+  });
+  if (currentShelf && !currentShelf.shared) $('share-begin').focus();
+});
+
+$('share-link').addEventListener('focus', (event) => event.target.select());
+$('share-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('share-link').value);
+    $('share-status').textContent = t('share.copied');
+  } catch {
+    $('share-link').focus(); // selected, ready to copy by hand
+  }
+});
+$('share-send').addEventListener('click', () => {
+  navigator.share({ title: currentShelf.name, url: $('share-link').value }).catch(() => {}); // they closed it
+});
+
+// --- Someone else's shelf, opened from a link -------------------------------------------
+
+async function showShared(link) {
+  const here = location.hash;
+  resetViewer(false);
+  $('viewer-title').textContent = t('shared.title');
+  $('shared-note').textContent = t('shared.note');
+  $('shared-status').textContent = t('shared.loading');
+  document.title = 'Bookshelf';
+  try {
+    const data = await drive.readShared(link);
+    const shelf = await readSharedFile(data).catch(() => {
+      throw new drive.DriveError('missing', 'not a shelf');
+    });
+    if (location.hash !== here) return; // they've gone elsewhere meanwhile
+    mounted?.destroy(); // the language may have changed, starting this twice
+    $('shared-status').textContent = '';
+    $('viewer-title').textContent = shelf.name;
+    document.title = `${shelf.name} · Bookshelf`;
+    mounted = mountShelf($('shelf-root'), shelf, { imageUrl: imageUrlFor(shelf.image), t, tn });
+    $('viewer-title').focus();
+  } catch (error) {
+    console.error(error);
+    if (location.hash !== here) return;
+    $('shared-status').textContent = '';
+    $('shared-note').hidden = true;
+    $('shared-error').textContent = t(error.code === 'missing' ? 'shared.missing' : 'shared.failed');
+  }
 }
 
 async function saveAs(build, extension) {
@@ -323,8 +459,11 @@ $('rename-form').addEventListener('submit', async (event) => {
 // --- Routing ------------------------------------------------------------------------
 
 function route() {
+  for (const item of document.querySelectorAll('.about-sharing')) item.hidden = !drive.canShare();
   const match = location.hash.match(/^#\/shelf\/([a-f0-9]{12})$/);
+  const link = drive.parseLink(location.hash);
   if (match) showShelf(match[1]);
+  else if (link) showShared(link);
   else showHome();
 }
 

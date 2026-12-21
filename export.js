@@ -127,6 +127,12 @@ export async function buildZipFile(shelf) {
   ]);
 }
 
+/** What a shared link holds: the book data and the photo, in one JSON file. */
+export async function buildSharedFile(shelf) {
+  const data = { ...shelfData(shelf), image: await blobToDataUrl(shelf.image) };
+  return new Blob([JSON.stringify(data)], { type: 'application/json' });
+}
+
 export function download(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -261,6 +267,13 @@ function cleanShelf(data, fallbackName) {
     height: Number.isFinite(data.height) && data.height > 0 ? data.height : 3,
     books,
   };
+}
+
+/** Read what buildSharedFile() made. Anyone can make such a file, so it's untrusted too. */
+export async function readSharedFile(data) {
+  const shelf = cleanShelf(data, 'Bookshelf');
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(data.image)) throw new Error('no photo');
+  return { ...shelf, image: await (await fetch(data.image)).blob() };
 }
 
 /**

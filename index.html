@@ -111,14 +111,52 @@
     </section>
 
     <section id="viewer" aria-labelledby="viewer-title" hidden>
-      <p><a data-i18n="back" href="#/">&larr; All shelves</a></p>
+      <p><a data-i18n="back" href="#/">← All shelves</a></p>
       <h1 id="viewer-title" tabindex="-1"></h1>
+
+      <p id="shared-note" class="hint" hidden></p>
+      <p id="shared-status" class="status" role="status"></p>
+      <p id="shared-error" class="error" role="alert"></p>
 
       <div id="shelf-root"></div>
 
-      <section class="keep" aria-labelledby="keep-title">
-        <h2 data-i18n="keep" id="keep-title">Keep or share this shelf</h2>
-        <p data-i18n="keep.help" class="hint">This shelf exists only in this browser. A download contains the photo, the outlines and the book details.</p>
+      <section id="share" class="keep" aria-labelledby="share-title" hidden>
+        <h2 data-i18n="share" id="share-title">Share a link</h2>
+        <p data-i18n="share.help" class="hint">Send a link that opens this shelf in any browser, with nothing to download.</p>
+
+        <div id="share-start" class="actions">
+          <button data-i18n="share.start" type="button" id="share-begin" class="primary">Share a link</button>
+        </div>
+
+        <div id="share-confirm" hidden>
+          <p data-i18n="share.explain">Bookshelf will save a copy of this shelf, photo included, in your own Google Drive. Anyone who has the link will be able to see it. Bookshelf can only see files it made itself, nothing else in your Drive.</p>
+          <div class="actions">
+            <button data-i18n="share.google" type="button" id="share-google" class="primary">Continue with Google</button>
+            <button data-i18n="share.cancel" type="button" id="share-cancel">Cancel</button>
+          </div>
+        </div>
+
+        <div id="share-done" hidden>
+          <div class="field">
+            <label data-i18n="share.link" for="share-link">Link to this shelf</label>
+            <input type="text" id="share-link" readonly aria-describedby="share-link-help">
+            <p data-i18n="share.link.help" id="share-link-help" class="hint">Anyone with this link can see the shelf. If you change the shelf, update the link to show the changes.</p>
+          </div>
+          <div class="actions">
+            <button data-i18n="share.copy" type="button" id="share-copy" class="primary">Copy link</button>
+            <button data-i18n="share.send" type="button" id="share-send" hidden>Send…</button>
+            <button data-i18n="share.update" type="button" id="share-update">Update link</button>
+            <button data-i18n="share.stop" type="button" id="share-stop" class="danger">Stop sharing</button>
+          </div>
+        </div>
+
+        <p id="share-status" class="status" role="status"></p>
+        <p id="share-error" class="error" role="alert"></p>
+      </section>
+
+      <section id="keep" class="keep" aria-labelledby="keep-title">
+        <h2 data-i18n="keep" id="keep-title">Keep this shelf</h2>
+        <p data-i18n="keep.help" class="hint">This shelf is saved in this browser. A download contains the photo, the outlines and the book details.</p>
         <div class="actions">
           <button data-i18n="keep.html" type="button" id="download-html" class="primary">Download web page (.html)</button>
           <button data-i18n="keep.zip" type="button" id="download-zip">Download zip</button>
@@ -173,6 +211,7 @@
       <li data-i18n-html="about.can3"><strong>Search.</strong> Type in the search box to light up matching books on the shelf.</li>
       <li data-i18n-html="about.can4"><strong>Correct.</strong> If a title is wrong, open the book and choose &ldquo;Fix this entry&rdquo; to rename it or remove its outline.</li>
       <li data-i18n-html="about.can5"><strong>Keep and share.</strong> Download the shelf as a single web page, or as a zip to host or edit yourself.</li>
+      <li data-i18n-html="about.can6" class="about-sharing" hidden><strong>Share.</strong> Send a link that opens the shelf in any browser, through your own Google Drive.</li>
     </ul>
 
     <h3 data-i18n="about.how">How to use it</h3>
@@ -197,6 +236,7 @@
       <li data-i18n="about.data2">Your API key is stored in this browser only: until you close the tab, or on this device if you tick &ldquo;Remember&rdquo;. It is sent only to Anthropic.</li>
       <li data-i18n="about.data3">Shelves are saved only in this browser. Clearing the browser&rsquo;s site data removes them, so download the ones you want to keep.</li>
       <li data-i18n="about.data4">Opening a book looks it up at Open Library, which sends that book&rsquo;s title and author there.</li>
+      <li data-i18n="about.data6" class="about-sharing" hidden>Sharing a link saves a copy of the shelf in your own Google Drive, where anyone with the link can see it. Bookshelf can only see the Drive files it made. Shared shelves load straight from Google.</li>
     </ul>
 
     <p data-i18n="about.data5" class="hint">Titles are read by AI and can be wrong, especially on worn, thin or partly hidden spines.</p>

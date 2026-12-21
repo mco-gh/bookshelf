@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Bookshelf sharing, with a stand-in for Google</title>
+<style>
+  body { margin: 0; display: grid; grid-template-rows: auto 1fr; block-size: 100vh; font: 16px system-ui; }
+  header { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .5rem 1rem; background: #ffe9a8; color: #222; }
+  iframe { inline-size: 100%; block-size: 100%; border: 0; }
+</style>
+<header>
+  <strong>Practice mode: nothing goes to Google.</strong>
+  <button id="visit">Open the shared link as a visitor</button>
+  <label>Pretend that <select id="mode">
+    <option value="ok">everything works</option>
+    <option value="refuse">permission is refused</option>
+    <option value="popup">the pop-up is blocked</option>
+    <option value="offline">Google can't be reached</option>
+    <option value="full">Drive is full</option>
+    <option value="public">public links are forbidden</option>
+    <option value="account">it's a different Google account</option>
+    <option value="deleted">the file was deleted in Drive</option>
+  </select></label>
+</header>
+<iframe title="Bookshelf"></iframe>
+<script type="module" src="fake-google.js"></script>
+</html>

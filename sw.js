@@ -6,6 +6,8 @@ const CACHE = "bookshelf-v2";
 const PRECACHE = [
   "./",
   "./app.js",
+  "./config.js",
+  "./drive.js",
   "./i18n.js",
   "./languages/en.js",
   "./languages/fr.js",

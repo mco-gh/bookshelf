@@ -1,6 +1,7 @@
 // Shelves live in this browser only (IndexedDB). The server keeps nothing.
 //
-// A shelf record: { id, name, createdAt, width, height, books, image: Blob }
+// A shelf record: { id, name, createdAt, width, height, books, image: Blob, shared? }
+// `shared` is the { id, key? } of its copy in the visitor's Google Drive (see drive.js).
 
 const DB_NAME = 'shelf-scanner';
 const STORE = 'shelves';

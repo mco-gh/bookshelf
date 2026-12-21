@@ -6,6 +6,24 @@ The app is plain HTML, CSS and JavaScript modules: edit the files at the repo ro
 
 All its text is in `languages/`, in English, French, Spanish and German, and `i18n.js` puts it on the page. After changing any, run `node build/check-i18n.mjs`, which finds missing or mismatched translations. A downloaded shelf carries the viewer's text in the language you were using.
 
+## Sharing
+
+"Share a link" saves the shelf as one JSON file in the sharer's own Google Drive and lets anyone with the link read it. Opening `#/shared/<file id>` fetches that file straight from Google. Nothing is stored on mco.dev. The code is in `drive.js`; the Google project it uses is in `config.js`, and while that's empty the app hides sharing.
+
+To try it without Google, open `test/demo.html` from a local web server. It runs the app with an in-memory Drive and can act out the ways sharing fails.
+
+### Setting up the Google project
+
+Do this once, in the [Google Cloud console](https://console.cloud.google.com/). Don't attach a billing account: Drive's Standard Tier is free and slows down rather than charging if it's ever over its limits.
+
+1. Create a project called Bookshelf, and enable the **Google Drive API** in it.
+2. Under **Google Auth Platform**, set the app up with the audience **External**. Under **Branding**, enter the name Bookshelf, the home page `https://mco.dev/bookshelf/`, the privacy policy `https://mco.dev/privacy/#bookshelf` and the authorized domain `mco.dev`.
+3. Under **Data Access**, add the scope `https://www.googleapis.com/auth/drive.file` and no others. It's a non-sensitive scope, so it needs no security review.
+4. Under **Clients**, create a client of type **Web application**. Authorized JavaScript origins: `https://mco.dev`, plus `http://localhost:4174` and `http://localhost:4175` for testing. It needs no redirect URIs. Copy the client ID into `config.js`; the client secret isn't used.
+5. Under **APIs & Services → Credentials**, create an **API key**. Restrict it to the websites `https://mco.dev/*`, `http://localhost:4174/*` and `http://localhost:4175/*`, and to the Google Drive API. Copy it into `config.js`.
+6. Under **Audience**, choose **Publish app**. Until then only the test users you list can share.
+7. Under **Branding**, verify the branding so that Google's sign-in window shows the app's name. Google asks you to prove you own mco.dev in Search Console.
+
 ## Vendored code
 
 `build/` only rebuilds the third-party code the page loads from `vendor/`:
