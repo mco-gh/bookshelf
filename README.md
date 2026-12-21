@@ -56,8 +56,9 @@ Do this once. Each link opens the right page of the Google Cloud console. **On e
 
 **5. Create the API key**
 
-1. Open [Credentials](https://console.cloud.google.com/apis/credentials) and choose **Create credentials → API key**.
-2. Restrict it to **Websites**, and add these three. Unlike the origins above, they end in `/*`.
+1. Open [Credentials](https://console.cloud.google.com/apis/credentials) and choose **Create credentials → API key**. Name it `Bookshelf`.
+2. Under **Select API restrictions**, tick **Google Drive API** and nothing else. If it isn't in the list, step 2 hasn't been done in this project. Ignore the note about service accounts, which is for other APIs.
+3. Further down, under the application restrictions, choose **Websites** and add these three. Unlike the origins above, they end in `/*`.
 
    ```
    https://mco.dev/*
@@ -65,12 +66,11 @@ Do this once. Each link opens the right page of the Google Cloud console. **On e
    http://localhost:4175/*
    ```
 
-3. Under **API restrictions**, choose **Restrict key** and pick **Google Drive API**. If it isn't in the list, step 2 hasn't been done in this project.
-4. Save, and paste the key into `apiKey` in `config.js`.
+4. Click **Create**, and paste the key into `apiKey` in `config.js`.
 
 The client ID and API key aren't secrets: every visitor's browser sees them, and the restrictions limit where they work. Changes can take a few minutes to reach Google's servers.
 
-Now test it from a local web server on port 4174 or 4175, signing in with the address you added as a test user.
+Now test it from a local web server on port 4174 or 4175, or push `config.js` and test it on mco.dev. Pushing it shows sharing to everyone, but until Part 2 is done, Google only lets your test users share. Sign in with the address you added as a test user.
 
 #### Part 2: open it to everyone
 
@@ -81,8 +81,6 @@ Now test it from a local web server on port 4174 or 4175, signing in with the ad
 2. Prove you own mco.dev in [Search Console](https://search.google.com/search-console), with the same Google account.
 3. Open [Audience](https://console.cloud.google.com/auth/audience) and click **Publish app**. Until you do, only your test users can share.
 4. Back in [Branding](https://console.cloud.google.com/auth/branding), click **Verify branding**, so that Google's sign-in window shows the app's name. Google says it usually takes a few minutes, or a few days if a person has to check it.
-
-Then push `config.js`, which switches sharing on.
 
 ## Vendored code
 
