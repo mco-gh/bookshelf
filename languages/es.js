@@ -61,6 +61,21 @@ export default {
     'error.room': 'Al modelo le faltó espacio para describir este estante. Prueba con una foto con menos libros.',
     'error.reply': 'El modelo devolvió una respuesta que no se pudo leer.',
 
+    // Taking a photo with the camera
+    'camera.or': 'o',
+    'camera.take': 'Hacer una foto',
+    'camera.title': 'Hacer una foto',
+    'camera.help': 'Encuadra la estantería, de frente a los lomos y con buena luz.',
+    'camera.shoot': 'Hacer la foto',
+    'camera.switch': 'Cambiar de cámara',
+    'camera.starting': 'Iniciando la cámara…',
+    'camera.ready': 'Foto hecha. Elige «Escanear estantería» para escanearla, o haz otra.',
+    'camera.denied': 'Bookshelf no tiene permiso para usar la cámara. Permítelo en los ajustes del navegador para este sitio e inténtalo de nuevo.',
+    'camera.none': 'No se encontró ninguna cámara. Comprueba que esté conectada o elige un archivo de foto.',
+    'camera.busy': 'Otra aplicación está usando la cámara. Ciérrala e inténtalo de nuevo.',
+    'camera.failed': 'No se pudo iniciar la cámara. Inténtalo de nuevo o elige un archivo de foto.',
+    'camera.fileName': 'Foto de estantería, {date}',
+
     // Saved shelves
     'open': 'Abrir una estantería guardada',
     'open.file': 'Archivo de la estantería',

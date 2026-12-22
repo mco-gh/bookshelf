@@ -61,6 +61,21 @@ export default {
     'error.room': 'Dem Modell ging beim Beschreiben dieses Regals der Platz aus. Versuch es mit einem Foto mit weniger Büchern.',
     'error.reply': 'Das Modell hat eine Antwort geschickt, die sich nicht lesen ließ.',
 
+    // Taking a photo with the camera
+    'camera.or': 'oder',
+    'camera.take': 'Foto aufnehmen',
+    'camera.title': 'Foto aufnehmen',
+    'camera.help': 'Nimm das Regal frontal auf die Buchrücken auf, bei gutem Licht.',
+    'camera.shoot': 'Foto aufnehmen',
+    'camera.switch': 'Kamera wechseln',
+    'camera.starting': 'Kamera wird gestartet …',
+    'camera.ready': 'Foto aufgenommen. Wähle „Regal scannen“, um es zu scannen, oder nimm ein neues auf.',
+    'camera.denied': 'Bookshelf darf die Kamera nicht verwenden. Erlaube es in den Browsereinstellungen für diese Website und versuch es noch mal.',
+    'camera.none': 'Keine Kamera gefunden. Prüf, ob eine angeschlossen ist, oder wähle stattdessen eine Fotodatei.',
+    'camera.busy': 'Die Kamera wird von einer anderen App verwendet. Schließ diese App und versuch es noch mal.',
+    'camera.failed': 'Die Kamera ließ sich nicht starten. Versuch es noch mal oder wähle stattdessen eine Fotodatei.',
+    'camera.fileName': 'Regalfoto, {date}',
+
     // Saved shelves
     'open': 'Ein gespeichertes Regal öffnen',
     'open.file': 'Regaldatei',

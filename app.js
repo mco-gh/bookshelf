@@ -6,6 +6,7 @@ import * as drive from './drive.js';
 import { buildHtmlFile, buildSharedFile, buildZipFile, download, fileStem, importShelfFile, readSharedFile } from './export.js';
 import { deleteShelf, getShelf, listShelves, saveShelf } from './store.js';
 import { mountShelf } from './viewer.js';
+import { setupCamera } from './camera.js';
 import { language, languagePicker, locale, startLanguage, t, tn } from './i18n.js';
 import { NOTES } from './demo/notes.js';
 
@@ -185,6 +186,31 @@ uploadForm.addEventListener('drop', (event) => {
   if (event.dataTransfer.files.length) photoInput.files = event.dataTransfer.files;
 });
 
+// A photo from the camera goes into the same file field, with a preview.
+let takenUrl = null;
+function clearTaken() {
+  $('photo-taken').hidden = true;
+  if (takenUrl) URL.revokeObjectURL(takenUrl);
+  takenUrl = null;
+}
+setupCamera({
+  t,
+  locale,
+  onPhoto(file) {
+    const files = new DataTransfer();
+    files.items.add(file);
+    photoInput.files = files.files;
+    clearTaken();
+    takenUrl = URL.createObjectURL(file);
+    $('photo-taken-image').src = takenUrl;
+    $('photo-taken').hidden = false;
+    uploadForm.querySelector('button[type="submit"]').focus();
+  },
+});
+photoInput.addEventListener('change', clearTaken);
+uploadForm.addEventListener('reset', clearTaken);
+uploadForm.addEventListener('drop', clearTaken);
+
 // --- Opening a saved shelf ------------------------------------------------------
 
 $('open-form').addEventListener('submit', async (event) => {
@@ -240,7 +266,13 @@ async function showHome() {
       return el(
         'li',
         { class: 'scan-card' },
-        el('img', { src: imageUrlFor(shelf.image), alt: '', loading: 'lazy', width: shelf.width, height: shelf.height }),
+        // The picture opens the shelf too. It's left out of the tab order and hidden from screen
+        // readers, which already reach the same place through the shelf's name.
+        el(
+          'a',
+          { href: `#/shelf/${shelf.id}`, class: 'card-photo', tabindex: '-1', 'aria-hidden': 'true' },
+          el('img', { src: imageUrlFor(shelf.image), alt: '', loading: 'lazy', width: shelf.width, height: shelf.height }),
+        ),
         el(
           'div',
           { class: 'card-body' },

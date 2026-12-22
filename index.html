@@ -59,7 +59,7 @@
 
       <form id="key-form" class="key" aria-labelledby="key-title">
         <h2 data-i18n="key" id="key-title">Your API key</h2>
-        <p data-i18n-html="key.about" class="hint">Scanning is done by Anthropic&rsquo;s Claude, using your own API key. A scan costs roughly $0.40&ndash;$0.75, billed to your Anthropic account. You can <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">create a key in the Claude Console</a>.</p>
+        <p data-i18n-html="key.about" class="hint">Scanning is done by Anthropic’s Claude, using your own API key. A scan costs roughly $0.40–$0.75, billed to your Anthropic account. You can <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">create a key in the Claude Console</a>.</p>
         <div class="field">
           <label data-i18n="key.label" for="api-key">Anthropic API key</label>
           <input type="password" id="api-key" name="api-key" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="key-help">
@@ -82,6 +82,15 @@
           <input type="file" id="photo" name="photo" accept="image/*" required aria-describedby="photo-help">
           <p data-i18n="photo.help" id="photo-help" class="hint">Choose a file or drop one here. Straight-on photos with readable spines work best. A scan takes a minute or two.</p>
         </div>
+        <div id="camera-choice" class="camera-choice" hidden>
+          <span data-i18n="camera.or">or</span>
+          <button data-i18n="camera.take" type="button" id="camera-open">Take a photo</button>
+          <input type="file" id="camera-capture" accept="image/*" capture="environment" hidden>
+        </div>
+        <figure id="photo-taken" class="photo-taken" hidden>
+          <img id="photo-taken-image" alt="">
+          <figcaption data-i18n="camera.ready" class="status">Photo taken. Select “Scan bookshelf” to scan it, or take another.</figcaption>
+        </figure>
         <button data-i18n="scan" type="submit" class="primary">Scan bookshelf</button>
       </form>
 
@@ -194,6 +203,23 @@
     </fieldset>
   </dialog>
 
+  <dialog id="camera-dialog" class="camera" aria-labelledby="camera-title">
+    <div class="dialog-head">
+      <h2 data-i18n="camera.title" id="camera-title">Take a photo</h2>
+      <form method="dialog">
+        <button data-i18n-label="close" class="icon-button" aria-label="Close">&times;</button>
+      </form>
+    </div>
+    <p data-i18n="camera.help" class="hint">Fit the shelf in the frame, facing the spines, in good light.</p>
+    <video id="camera-video" playsinline muted hidden></video>
+    <p id="camera-status" class="status" role="status"></p>
+    <p id="camera-error" class="error" role="alert"></p>
+    <div class="actions">
+      <button data-i18n="camera.shoot" type="button" id="camera-shoot" class="primary" disabled>Take photo</button>
+      <button data-i18n="camera.switch" type="button" id="camera-switch" hidden>Switch camera</button>
+    </div>
+  </dialog>
+
   <dialog id="about-dialog" class="about" closedby="any" aria-labelledby="about-title">
     <div class="dialog-head">
       <h2 data-i18n="about" id="about-title">About Bookshelf</h2>
@@ -209,18 +235,18 @@
       <li data-i18n-html="about.can1"><strong>Browse.</strong> Hover over a spine, or tab to it, to see the title and author.</li>
       <li data-i18n-html="about.can2"><strong>Look closer.</strong> Select a spine for a short description, the cover, and links to find the book at Open Library, Google Books, a nearby library or Bookshop.org.</li>
       <li data-i18n-html="about.can3"><strong>Search.</strong> Type in the search box to light up matching books on the shelf.</li>
-      <li data-i18n-html="about.can4"><strong>Correct.</strong> If a title is wrong, open the book and choose &ldquo;Fix this entry&rdquo; to rename it or remove its outline.</li>
+      <li data-i18n-html="about.can4"><strong>Correct.</strong> If a title is wrong, open the book and choose “Fix this entry” to rename it or remove its outline.</li>
       <li data-i18n-html="about.can5"><strong>Keep and share.</strong> Download the shelf as a single web page, or as a zip to host or edit yourself.</li>
       <li data-i18n-html="about.can6" class="about-sharing" hidden><strong>Share.</strong> Send a link that opens the shelf in any browser, through your own Google Drive.</li>
     </ul>
 
     <h3 data-i18n="about.how">How to use it</h3>
     <ol>
-      <li data-i18n="about.how1">Add your Anthropic API key under &ldquo;Your API key&rdquo;. Scans are billed to your Anthropic account, roughly $0.40&ndash;$0.75 each.</li>
+      <li data-i18n="about.how1">Add your Anthropic API key under “Your API key”. Scans are billed to your Anthropic account, roughly $0.40–$0.75 each.</li>
       <li data-i18n="about.how2">Take a photo of one bookcase or a few shelves, facing the spines.</li>
-      <li data-i18n="about.how3">Choose the photo under &ldquo;Scan a bookshelf&rdquo; and select &ldquo;Scan bookshelf&rdquo;. A scan takes a minute or two.</li>
+      <li data-i18n="about.how3">Choose the photo under “Scan a bookshelf” and select “Scan bookshelf”. A scan takes a minute or two.</li>
       <li data-i18n="about.how4">Explore the result, fix anything that is off, and give the shelf a name.</li>
-      <li data-i18n="about.how5">Download it. To change a downloaded shelf later, bring it back with &ldquo;Open a saved shelf&rdquo;.</li>
+      <li data-i18n="about.how5">Download it. To change a downloaded shelf later, bring it back with “Open a saved shelf”.</li>
     </ol>
 
     <h3 data-i18n="about.tips">Tips for a good scan</h3>
@@ -232,10 +258,10 @@
 
     <h3 data-i18n="about.data">Your photos and data</h3>
     <ul>
-      <li data-i18n="about.data1">Bookshelf has no server of its own. Your photo goes straight from your browser to Anthropic&rsquo;s Claude for analysis, using your API key.</li>
-      <li data-i18n="about.data2">Your API key is stored in this browser only: until you close the tab, or on this device if you tick &ldquo;Remember&rdquo;. It is sent only to Anthropic.</li>
-      <li data-i18n="about.data3">Shelves are saved only in this browser. Clearing the browser&rsquo;s site data removes them, so download the ones you want to keep.</li>
-      <li data-i18n="about.data4">Opening a book looks it up at Open Library, which sends that book&rsquo;s title and author there.</li>
+      <li data-i18n="about.data1">Bookshelf has no server of its own. Your photo goes straight from your browser to Anthropic’s Claude for analysis, using your API key.</li>
+      <li data-i18n="about.data2">Your API key is stored in this browser only: until you close the tab, or on this device if you tick “Remember”. It is sent only to Anthropic.</li>
+      <li data-i18n="about.data3">Shelves are saved only in this browser. Clearing the browser’s site data removes them, so download the ones you want to keep.</li>
+      <li data-i18n="about.data4">Opening a book looks it up at Open Library, which sends that book’s title and author there.</li>
       <li data-i18n="about.data6" class="about-sharing" hidden>Sharing a link saves a copy of the shelf in your own Google Drive, where anyone with the link can see it. Bookshelf can only see the Drive files it made. Shared shelves load straight from Google.</li>
     </ul>
 

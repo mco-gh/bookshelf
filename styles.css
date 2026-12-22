@@ -368,6 +368,50 @@ button:disabled {
   min-block-size: 48px;
 }
 
+.camera-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 1.25rem;
+}
+
+.camera-choice[hidden],
+.photo-taken[hidden] {
+  display: none;
+}
+
+.photo-taken {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+}
+
+.photo-taken img {
+  inline-size: 7rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.6rem;
+}
+
+.camera {
+  inline-size: min(52rem, calc(100vw - 2rem));
+}
+
+.camera video {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 60dvh;
+  margin-block: 0.75rem;
+  border-radius: 0.8rem;
+  background: #000;
+}
+
+.camera video[hidden] {
+  display: none;
+}
+
 .progress {
   margin-block: 1.25rem 0.5rem;
   max-inline-size: 40rem;
@@ -426,6 +470,10 @@ button:disabled {
   block-size: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+.scan-card .card-photo {
+  display: block;
 }
 
 .scan-card .card-body {

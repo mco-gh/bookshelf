@@ -61,6 +61,21 @@ export default {
     'error.room': 'Le modèle a manqué de place pour décrire cette étagère. Essayez une photo avec moins de livres.',
     'error.reply': 'Le modèle a renvoyé une réponse illisible.',
 
+    // Taking a photo with the camera
+    'camera.or': 'ou',
+    'camera.take': 'Prendre une photo',
+    'camera.title': 'Prendre une photo',
+    'camera.help': 'Cadrez l’étagère, face aux dos des livres, avec une bonne lumière.',
+    'camera.shoot': 'Prendre la photo',
+    'camera.switch': 'Changer de caméra',
+    'camera.starting': 'Démarrage de la caméra…',
+    'camera.ready': 'Photo prise. Choisissez « Scanner l’étagère » pour la scanner, ou prenez-en une autre.',
+    'camera.denied': 'Bookshelf n’a pas le droit d’utiliser la caméra. Autorisez-la dans les réglages de votre navigateur pour ce site, puis réessayez.',
+    'camera.none': 'Aucune caméra trouvée. Vérifiez qu’elle est branchée, ou choisissez plutôt un fichier photo.',
+    'camera.busy': 'La caméra est utilisée par une autre application. Fermez-la, puis réessayez.',
+    'camera.failed': 'Impossible de démarrer la caméra. Réessayez, ou choisissez plutôt un fichier photo.',
+    'camera.fileName': 'Photo d’étagère, {date}',
+
     // Saved shelves
     'open': 'Ouvrir une étagère enregistrée',
     'open.file': 'Fichier de l’étagère',
