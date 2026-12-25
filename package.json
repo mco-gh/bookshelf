@@ -1,0 +1,12 @@
+{
+  "name": "bookshelf",
+  "private": true,
+  "description": "Tests for Bookshelf. The app itself has no build step, no runtime dependencies.",
+  "scripts": {
+    "test": "playwright test",
+    "test:watch-browser": "playwright test --headed --workers=1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
