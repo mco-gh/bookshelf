@@ -135,6 +135,7 @@ export function mountShelf(root, shelf, { imageUrl, t, tn, onEdit, onRemove, com
         books = books.map((book) => (book.id === updated.id ? updated : book));
         render();
         fillDialog(updated);
+        editDetails.open = true; // so that "Saved." can be seen
         editStatus.textContent = t('viewer.saved');
       } catch {
         editStatus.textContent = t('viewer.saveFailed');
