@@ -8,7 +8,11 @@ All its text is in `languages/`, in English, French, Spanish and German, and `i1
 
 ## Sharing
 
-"Share a link" saves the shelf as one JSON file in the sharer's own Google Drive and lets anyone with the link read it. Opening `#/shared/<file id>` fetches that file straight from Google. Nothing is stored on mco.dev. The code is in `drive.js`; the Google project it uses is in `config.js`, and while that's empty the app hides sharing.
+"Share a link" saves the shelf in the sharer's own Google Drive, as a folder that anyone with the link can read. The folder holds the books, as JSON text in a Google Doc, and the photo. Opening `#/shared/<folder id>` fetches both straight from Google. Nothing is stored on mco.dev. The code is in `drive.js`; the Google project it uses is in `config.js`, and while that's empty the app hides sharing.
+
+It's a Doc because Google sometimes refuses to let visitors who aren't signed in download files (`alt=media` with only an API key). Its refusal has no CORS header, so in the browser it looks like a lost connection. It comes and goes: on 27 December 2026 every download from one network failed, and an hour later they all worked. While downloads were being refused, exporting a Doc's text, Drive's photo previews and file details all still worked.
+
+Links made before folders lead to a single JSON file, which does need a download. When Google refuses it, the page says so and suggests asking the sharer to choose "Update link". That saves a folder and notes its id in the old file's description, so the old address works again.
 
 To try it without Google, open `test/demo.html` from a local web server. It runs the app with an in-memory Drive and can act out the ways sharing fails.
 

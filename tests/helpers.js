@@ -83,38 +83,66 @@ async function fakeGoogle(page) {
   return google;
 }
 
-/** The Drive half alone, for somebody who only opens a shared link. */
+/**
+ * The Drive half alone, for somebody who only opens a shared link. Like the real one, it
+ * hands visitors a Doc's text and a photo's preview; `trouble` 'blocked' refuses downloads.
+ */
 async function answerDrive(page, google) {
+  const isPublic = (file) => Boolean(file && (file.public || isPublic(google.files.get(file.parents?.[0]))));
+  await page.route('https://lh3.googleusercontent.com/preview/*', (route) => {
+    const file = google.files.get(new URL(route.request().url()).pathname.split('/').pop().split('=')[0]);
+    return isPublic(file) ? route.fulfill({ headers: CORS, contentType: 'image/jpeg', body: file.data }) : route.fulfill({ status: 404, headers: CORS });
+  });
   await page.route('https://www.googleapis.com/**', (route) => {
     const request = route.request(), url = new URL(request.url()), method = request.method();
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     if (google.trouble === 'offline') return route.abort();
     const refuse = (status, reason) => route.fulfill({ status, headers: CORS, json: { error: { errors: [{ reason }] } } });
+    const answer = (json) => route.fulfill({ headers: CORS, json });
     const [id, sub] = url.pathname.replace(/^(\/upload)?\/drive\/v3\/files\/?/, '').split('/');
     const signedIn = request.headers().authorization === 'Bearer practice', file = google.files.get(id || url.searchParams.get('session'));
+    const save = (about) => {
+      const target = id || `file${(google.made = (google.made ?? 0) + 1)}aaaaaaaaaaaaaaaaaaaa`;
+      google.files.set(target, { ...file, ...about });
+      return target;
+    };
+    const describe = ([key, { name, mimeType, description }]) => ({
+      id: key, name, mimeType, description, ownedByMe: signedIn, ...(mimeType === 'image/jpeg' && { thumbnailLink: `https://lh3.googleusercontent.com/preview/${key}=s220` }),
+    });
     if (url.searchParams.has('session')) {
-      file.data = request.postData();
-      return route.fulfill({ headers: CORS, json: { id: url.searchParams.get('session') } });
+      file.data = request.postDataBuffer();
+      return answer({ id: url.searchParams.get('session') });
     }
     if (url.pathname.startsWith('/upload')) {
       if (!signedIn) return refuse(401, 'authError');
       if (google.trouble === 'full') return refuse(403, 'storageQuotaExceeded');
       if (method === 'PATCH' && !file) return refuse(404, 'notFound');
-      const target = id || `file${google.files.size + 1}aaaaaaaaaaaaaaaaaaaa`;
-      if (!id) google.files.set(target, { public: false });
+      const target = save({ ...(!id && { mimeType: request.headers()['x-upload-content-type'] }), ...request.postDataJSON() });
       return route.fulfill({ headers: { ...CORS, location: `https://www.googleapis.com/upload/drive/v3/files?session=${target}` }, json: {} });
     }
     if (sub === 'permissions') {
       if (google.trouble === 'public') return refuse(403, 'publishOutNotPermitted');
       file.public = true;
-      return route.fulfill({ headers: CORS, json: {} });
+      return answer({});
     }
+    if (method !== 'GET' && !signedIn) return refuse(401, 'authError');
+    if (method === 'POST') return answer({ id: save(request.postDataJSON()) });
+    if (method !== 'GET' && !file) return refuse(404, 'notFound');
+    if (method === 'PATCH') return answer({ id: save(request.postDataJSON()) });
     if (method === 'DELETE') {
-      if (!signedIn || !google.files.delete(id)) return refuse(404, 'notFound');
+      google.files.delete(id);
+      for (const [key, { parents }] of google.files) if (parents?.includes(id)) google.files.delete(key);
       return route.fulfill({ status: 204, headers: CORS });
     }
-    if (!file?.public) return refuse(404, 'notFound');
-    return route.fulfill({ headers: CORS, contentType: 'application/json', body: url.searchParams.get('alt') === 'media' ? file.data : JSON.stringify({ id }) });
+    if (!id) {
+      const folder = url.searchParams.get('q').match(/^'([^']+)' in parents/)[1];
+      if (!signedIn && !isPublic(google.files.get(folder))) return refuse(404, 'notFound');
+      return answer({ files: [...google.files].filter(([, { parents }]) => parents?.includes(folder)).map(describe) });
+    }
+    if (!file || !(signedIn || isPublic(file))) return refuse(404, 'notFound');
+    if (sub === 'export') return route.fulfill({ headers: CORS, contentType: 'text/plain', body: `\uFEFF${file.data}` });
+    if (url.searchParams.get('alt') !== 'media') return answer(describe([id, file]));
+    return google.trouble === 'blocked' ? route.abort() : route.fulfill({ headers: CORS, contentType: file.mimeType, body: file.data });
   });
 }
 

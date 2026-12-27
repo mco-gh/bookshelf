@@ -134,6 +134,8 @@ export default {
     'shared.note': 'Compartida por alguien que usa Bookshelf. La foto y los datos de los libros vienen de su Google Drive, no de mco.dev.',
     'shared.loading': 'Abriendo la estantería…',
     'shared.missing': 'Esta estantería ya no se comparte o el enlace está incompleto. Pide uno nuevo a quien te lo envió.',
+    'shared.refused': 'Google no ha querido entregar esta estantería. El enlace es correcto y tu conexión funciona. A veces Google hace esto cuando una página web pide un archivo compartido. Puedes intentarlo más tarde o pedir a quien te envió el enlace que descargue la estantería y te mande el archivo.',
+    'shared.outdated': 'Google no ha querido entregar esta estantería. El enlace es correcto y tu conexión funciona, pero es un tipo de enlace antiguo que Google bloquea a veces. Inténtalo más tarde o pide a quien te lo envió que abra la estantería en Bookshelf y elija «Actualizar enlace». El mismo enlace funcionará entonces.',
     'shared.failed': 'No se pudo cargar la estantería desde Google. Comprueba tu conexión y recarga la página para intentarlo de nuevo.',
 
     // The interactive shelf. A downloaded page carries these with it (see export.js).

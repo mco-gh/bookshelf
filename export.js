@@ -127,7 +127,14 @@ export async function buildZipFile(shelf) {
   ]);
 }
 
-/** What a shared link holds: the book data and the photo, in one JSON file. */
+/**
+ * The book data of a shared link, to keep as a Google Doc. Characters that a document might
+ * drop or treat as a line break are escaped.
+ */
+export const sharedBooks = (shelf) =>
+  JSON.stringify(shelfData(shelf)).replace(/[\u007f-\u009f\u2028\u2029\ue000-\uf8ff\ufeff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+
+/** What a link from before 2026-12-28 holds: the book data and the photo, in one JSON file. */
 export async function buildSharedFile(shelf) {
   const data = { ...shelfData(shelf), image: await blobToDataUrl(shelf.image) };
   return new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -269,9 +276,13 @@ function cleanShelf(data, fallbackName) {
   };
 }
 
-/** Read what buildSharedFile() made. Anyone can make such a file, so it's untrusted too. */
+/** Read a shared shelf. Its photo is a Blob, or a data: URL in an old link. Anyone can make one, so it's untrusted too. */
 export async function readSharedFile(data) {
   const shelf = cleanShelf(data, 'Bookshelf');
+  if (data.image instanceof Blob) {
+    if (!/^image\/(jpeg|png|webp)$/.test(data.image.type)) throw new Error('no photo');
+    return { ...shelf, image: data.image };
+  }
   if (!/^data:image\/(jpeg|png|webp);base64,/.test(data.image)) throw new Error('no photo');
   return { ...shelf, image: await (await fetch(data.image)).blob() };
 }

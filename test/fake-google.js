@@ -3,7 +3,7 @@
 
 const $ = (selector) => document.querySelector(selector);
 const frame = $('iframe');
-const files = new Map(); // id -> { blob, name, public }
+const files = new Map(); // id -> { blob, name, mimeType, parents, public }
 const calls = (window.calls = []); // for checking what was sent
 window.files = files;
 
@@ -12,6 +12,7 @@ if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
   throw new Error('local only');
 }
 
+const isPublic = (id) => Boolean(files.get(id)?.public || files.get(id)?.parents?.some(isPublic));
 const mode = () => $('#mode').value;
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers });
 const refuse = (status, reason) => json({ error: { errors: [{ reason }] } }, status);
@@ -25,38 +26,64 @@ async function google(url, { method = 'GET', headers = {}, body } = {}) {
   const file = files.get(id);
   const mine = signedIn && mode() !== 'account';
 
+  const save = (about) => {
+    const target = id || `practice-${crypto.randomUUID()}`;
+    files.set(target, { ...file, ...about });
+    return target;
+  };
+  const describe = (key) => {
+    const { name, mimeType, description } = files.get(key);
+    return { id: key, name, mimeType, description, ownedByMe: mine, ...(mimeType.startsWith('image/') && { thumbnailLink: `https://lh3.googleusercontent.com/preview/${key}=s220` }) };
+  };
+
+  if (url.hostname === 'lh3.googleusercontent.com') {
+    const photo = url.pathname.split('/').pop().split('=')[0];
+    return isPublic(photo) ? new Response(files.get(photo).blob) : new Response(null, { status: 404 });
+  }
   if (url.searchParams.has('session')) {
     const target = url.searchParams.get('session');
-    files.set(target, { ...files.get(target), name: url.searchParams.get('name'), blob: body });
+    files.set(target, { ...files.get(target), blob: body });
     return json({ id: target });
   }
+  if (method !== 'GET' && !signedIn) return refuse(401, 'authError');
+  if (method !== 'GET' && id && !(file && mine)) return refuse(404, 'notFound');
   if (url.pathname.startsWith('/upload')) {
-    if (!signedIn) return refuse(401, 'authError');
     if (mode() === 'full') return refuse(403, 'storageQuotaExceeded');
-    if (method === 'PATCH' && !(file && mine)) return refuse(404, 'notFound');
-    const target = id || `practice-${crypto.randomUUID()}`;
-    return json({}, 200, { Location: `https://www.googleapis.com/upload/drive/v3/files?session=${target}&name=${encodeURIComponent(JSON.parse(body).name)}` });
+    const target = save({ ...(!id && { mimeType: headers['X-Upload-Content-Type'] }), ...JSON.parse(body) });
+    return json({}, 200, { Location: `https://www.googleapis.com/upload/drive/v3/files?session=${target}` });
   }
   if (sub === 'permissions') {
     if (mode() === 'public') return refuse(403, 'publishOutNotPermitted');
     file.public = true;
     return json({});
   }
+  if (method === 'POST' || method === 'PATCH') return json({ id: save(JSON.parse(body)) });
   if (method === 'DELETE') {
-    if (!file || !mine) return refuse(404, 'notFound');
     files.delete(id);
+    for (const [key, { parents }] of files) if (parents?.includes(id)) files.delete(key);
     return new Response(null, { status: 204 });
   }
-  if (!file?.public) return refuse(404, 'notFound');
-  return url.searchParams.get('alt') === 'media' ? new Response(file.blob) : json({ id });
+  if (!id) {
+    const folder = url.searchParams.get('q').match(/^'([^']+)' in parents/)[1];
+    if (!mine && !isPublic(folder)) return refuse(404, 'notFound');
+    return json({ files: [...files.keys()].filter((key) => files.get(key).parents?.includes(folder)).map(describe) });
+  }
+  if (!file || (signedIn ? !mine : !isPublic(id))) return refuse(404, 'notFound');
+  if (sub === 'export') return new Response(file.blob);
+  if (url.searchParams.get('alt') !== 'media') return json(describe(id));
+  if (mode() === 'blocked') throw new TypeError('Failed to fetch');
+  return new Response(file.blob);
 }
 
 frame.addEventListener('load', async () => {
   const app = frame.contentWindow;
   const realFetch = app.fetch.bind(app);
-  app.fetch = (input, options) => {
+  app.fetch = async (input, options) => {
     const url = new URL(input.url ?? input, app.location.href);
-    return url.hostname === 'www.googleapis.com' ? google(url, options) : realFetch(input, options);
+    if (!['www.googleapis.com', 'lh3.googleusercontent.com'].includes(url.hostname)) return realFetch(input, options);
+    const answer = await google(url, options);
+    const { status, headers } = answer;
+    return new app.Response(status === 204 ? null : await answer.arrayBuffer(), { status, headers }); // the frame's own kind, as from a real fetch
   };
   app.google = {
     accounts: {

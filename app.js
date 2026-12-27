@@ -3,7 +3,7 @@
 // there is no server.
 
 import * as drive from './drive.js';
-import { buildHtmlFile, buildSharedFile, buildZipFile, download, fileStem, importShelfFile, readSharedFile } from './export.js';
+import { buildHtmlFile, buildSharedFile, buildZipFile, download, fileStem, importShelfFile, readSharedFile, sharedBooks } from './export.js';
 import { deleteShelf, getShelf, listShelves, saveShelf } from './store.js';
 import { mountShelf } from './viewer.js';
 import { setupCamera } from './camera.js';
@@ -403,7 +403,13 @@ $('share-cancel').addEventListener('click', () => {
 
 async function saveToDrive(shelf) {
   await drive.prepare();
-  const link = await drive.share({ name: `${shelf.name} (Bookshelf).json`, makeFile: () => buildSharedFile(shelf), link: shelf.shared });
+  const link = await drive.share({
+    name: `${shelf.name} (Bookshelf)`,
+    books: sharedBooks(shelf),
+    photo: shelf.image,
+    makeFile: () => buildSharedFile(shelf),
+    link: shelf.shared,
+  });
   await setShared(shelf.id, link);
 }
 $('share-google').addEventListener('click', async () => {
@@ -460,7 +466,9 @@ async function showShared(link) {
     if (location.hash !== here) return;
     $('shared-status').textContent = '';
     $('shared-note').hidden = true;
-    $('shared-error').textContent = t(error.code === 'missing' ? 'shared.missing' : 'shared.failed');
+    $('shared-error').textContent = t(
+      error.code === 'missing' ? 'shared.missing' : error.code === 'refused' ? 'shared.refused' : error.code === 'outdated' ? 'shared.outdated' : 'shared.failed',
+    );
   }
 }
 

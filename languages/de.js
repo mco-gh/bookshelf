@@ -134,6 +134,8 @@ export default {
     'shared.note': 'Geteilt von jemandem, der Bookshelf nutzt. Foto und Buchdetails kommen aus dessen Google Drive, nicht von mco.dev.',
     'shared.loading': 'Regal wird geöffnet …',
     'shared.missing': 'Dieses Regal wird nicht mehr geteilt, oder der Link ist unvollständig. Bitte die Person, die ihn geschickt hat, um einen neuen.',
+    'shared.refused': 'Google hat dieses Regal nicht herausgegeben. Der Link stimmt, und deine Verbindung funktioniert. Das macht Google manchmal, wenn eine Webseite eine geteilte Datei anfordert. Versuch es später noch mal, oder bitte die Person, die den Link geschickt hat, das Regal herunterzuladen und dir die Datei zu schicken.',
+    'shared.outdated': 'Google hat dieses Regal nicht herausgegeben. Der Link stimmt, und deine Verbindung funktioniert, aber es ist eine ältere Art von Link, die Google manchmal blockiert. Versuch es später noch mal, oder bitte die Person, die ihn geschickt hat, das Regal in Bookshelf zu öffnen und „Link aktualisieren“ zu wählen. Dann funktioniert derselbe Link.',
     'shared.failed': 'Das Regal konnte nicht von Google geladen werden. Prüf deine Verbindung und lade die Seite neu, um es noch mal zu versuchen.',
 
     // The interactive shelf. A downloaded page carries these with it (see export.js).

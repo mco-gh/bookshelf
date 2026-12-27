@@ -134,6 +134,8 @@ export default {
     'shared.note': 'Partagée par une personne qui utilise Bookshelf. La photo et les détails des livres viennent de son Google Drive, pas de mco.dev.',
     'shared.loading': 'Ouverture de l’étagère…',
     'shared.missing': 'Cette étagère n’est plus partagée, ou le lien est incomplet. Demandez-en un nouveau à la personne qui vous l’a envoyé.',
+    'shared.refused': 'Google a refusé de transmettre cette étagère. Le lien est bon et votre connexion fonctionne. Google le fait parfois quand une page web demande un fichier partagé. Vous pouvez réessayer plus tard, ou demander à la personne qui vous a envoyé le lien de télécharger l’étagère et de vous envoyer le fichier.',
+    'shared.outdated': 'Google a refusé de transmettre cette étagère. Le lien est bon et votre connexion fonctionne, mais c’est un ancien type de lien que Google bloque parfois. Réessayez plus tard, ou demandez à la personne qui vous l’a envoyé d’ouvrir l’étagère dans Bookshelf et de choisir « Mettre le lien à jour ». Le même lien fonctionnera alors.',
     'shared.failed': 'Impossible de charger l’étagère depuis Google. Vérifiez votre connexion, puis rechargez la page pour réessayer.',
 
     // The interactive shelf. A downloaded page carries these with it (see export.js).

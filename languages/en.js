@@ -134,6 +134,8 @@ export default {
     'shared.note': 'Shared by someone using Bookshelf. The photo and book details come from their Google Drive, not from mco.dev.',
     'shared.loading': 'Opening the shelf…',
     'shared.missing': 'This shelf isn’t being shared any more, or the link is incomplete. Ask the person who sent it for a new one.',
+    'shared.refused': 'Google refused to hand over this shelf. The link is right and your connection is fine. Google sometimes does this when a web page asks for a shared file. You can try again later, or ask the person who sent the link to download the shelf and send you the file.',
+    'shared.outdated': 'Google refused to hand over this shelf. The link is right and your connection is fine, but it’s an older kind of link that Google sometimes blocks. Try again later, or ask the person who sent it to open the shelf in Bookshelf and choose “Update link”. The same link will then work.',
     'shared.failed': 'The shelf could not be loaded from Google. Check your connection, then reload the page to try again.',
 
     // The interactive shelf. A downloaded page carries these with it (see export.js).
